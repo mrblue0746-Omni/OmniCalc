@@ -4,10 +4,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val releaseKeystorePath: String? = System.getenv("RELEASE_KEYSTORE_PATH")
-val releaseKeystorePassword: String? = System.getenv("RELEASE_KEYSTORE_PASSWORD")
-val releaseKeyAlias: String? = System.getenv("RELEASE_KEY_ALIAS")
-val releaseKeyPassword: String? = System.getenv("RELEASE_KEY_PASSWORD")
+val releaseKeystorePath: String? = System.getenv("KEYSTORE_PATH")
+val releaseKeystorePassword: String? = System.getenv("KEYSTORE_PASSWORD")
+val releaseKeyAlias: String? = System.getenv("KEY_ALIAS")
+val releaseKeyPassword: String? = System.getenv("KEY_PASSWORD")
 val hasReleaseSigning = !releaseKeystorePath.isNullOrBlank() &&
     file(releaseKeystorePath).exists() &&
     !releaseKeystorePassword.isNullOrBlank() &&
