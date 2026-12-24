@@ -14,6 +14,11 @@
 *.aab
 *.ap_
 *.dex
+# Signing keys & secrets (never commit!)
 *.keystore
 *.jks
+*.p12
+*.pfx
+keystore.properties
+google-services.json
 output-metadata.json

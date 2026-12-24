@@ -52,7 +52,18 @@ cd OmniCalc
 
 APK output: `app/build/outputs/apk/release/OmniCalc.apk`
 
-> **Release signing:** Set `RELEASE_KEYSTORE_PATH`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, and `RELEASE_KEY_PASSWORD` locally — or add `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` in GitHub repository secrets — to sign releases with your persistent keystore for seamless in-place upgrades. If no secrets are configured, GitHub Actions generates an ephemeral release keystore so the release APK remains signed and installable.
+To produce a signed release build locally, export these environment variables (stored in GitHub Actions Secrets as `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, and `RELEASE_KEY_PASSWORD`):
+
+```bash
+export KEYSTORE_PATH=/path/to/your-release.jks
+export KEYSTORE_PASSWORD="your-store-password"
+export KEY_ALIAS="your-key-alias"
+export KEY_PASSWORD="your-key-password"
+./gradlew assembleRelease
+```
+
+> **Release signing & verification:** Tagged releases (`v*`) fail in CI if any `RELEASE_*` secret is missing — ephemeral signing keys are no longer generated. Back up the `.jks` file and credentials in a password manager or encrypted archive (never commit them or upload them unencrypted to cloud storage).
+> - Note: `v1.0.0` was signed with an ephemeral CI key (`d7ec455d2dbeeaec6028fffcf6354be2a68d5e234633ba91548d416b7afd5d68`), so upgrading to the first release signed with your persistent `RELEASE_*` keystore requires a one-time uninstall and reinstall.
 
 ## Quick Guide
 
@@ -68,7 +79,7 @@ OmniCalc runs entirely on-device with no remote server, with light safety bounds
 - ✅ Configurable working precision from **10 to 5,000 digits** (default 50).
 - ✅ Exact integer powers up to **50,000 digits**, exact factorials up to **20,000!**, double factorials up to **35,000!!**, and Fibonacci/Lucas up to **±100,000**.
 - ❌ Symbolic CAS covers differentiation & algebraic simplification (no general symbolic integration).
-- ❌ Without persistent signing secrets configured in GitHub Actions, installing a newer CI release over an older one may require uninstalling first due to the ephemeral signing key.
+- ❌ `v1.0.0` used an ephemeral CI key; once persistent `RELEASE_*` secrets are configured, subsequent releases support seamless in-place upgrades.
 
 ## Project Structure
 
