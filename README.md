@@ -1,40 +1,104 @@
-# OmniCalc — Zero-Limit Modern Android Calculator
+# OmniCalc
 
-A flagship, Material 3 Jetpack Compose Android calculator engineered for **arbitrary precision**, **symbolic & numeric calculus**, **interactive graphing**, **unlimited-bit programmer math**, **linear algebra**, **statistics & regression**, **number theory**, **unit conversion**, **finance**, and a **free-form math REPL**.
+[![Android CI](https://github.com/mrblue0746-Omni/OmniCalc/actions/workflows/android.yml/badge.svg)](https://github.com/mrblue0746-Omni/OmniCalc/actions/workflows/android.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
 
-## Highlights
+A modern Android calculator built with **Kotlin**, **Jetpack Compose**, and **Material 3** featuring an arbitrary-precision math engine (10–5,000 digits), symbolic & numeric calculus, interactive graphing, unlimited-bit programmer math, linear algebra, statistics, number theory, unit conversion, finance, and a free-form math REPL — completely offline with zero ads and zero native C/NDK dependencies.
 
-- **Arbitrary Precision Engine (`BigMath.kt`)**
-  - Configurable internal precision from **10 to 5,000 digits** (default 50 digits).
-  - Exact `BigInteger` arithmetic for huge integers (`2^1000`, `1000!`, `fib(500)`).
-  - Machin-like Stormer `pi`, `e`, `ln2`, `ln10`, `phi`, `tau` computed dynamically and cached.
-  - Arbitrary-precision `sin/cos/tan/csc/sec/cot`, inverse trig, hyperbolic, inverse hyperbolic, `exp`, `ln`, `log10`, `log2`, `log(base, x)`, `sqrt`, `cbrt`, `nroot`, `x^y`, exact factorial (`n!`, `n!!`), `gamma`, `nCr`, `nPr`.
-- **Exact Fractions & Complex Numbers**
-  - Reduced rational `Fraction` arithmetic + continued-fraction approximation (`1/3 + 1/6 = 1/2`).
-  - Full arbitrary-precision `ComplexBig` support (`i^2 = -1`, `sqrt(-16) = 4i`, `e^(i*pi) + 1 = 0`, `re`, `im`, `conj`, `arg`, `polar`).
-- **9 Powerhouse Modes**
-  1. **Scientific Calculator**: Expandable `2nd`/`hyp` drawer, live preview, `DEG`/`RAD`/`GRAD`, `FRAC`/`SCI`/`ENG`/`FIX`/`DEC`, Western & Indian (`12,34,567`) digit grouping, undo/redo, memory registers, full result inspector (digit count, trailing zeros, primality check).
-  2. **Graphing Calculator**: Multi-equation Cartesian (`y=f(x)`), Polar (`r=f(θ)`), and Parametric (`x(t), y(t)`) plots on Compose `Canvas`, pinch-to-zoom/pan, trace cursor, automatic root highlight dots, and live parameter sliders.
-  3. **Programmer Mode**: Selectable **8 / 16 / 32 / 64 / 128 / 256 / ∞-bit** widths, Signed/Unsigned toggle, simultaneous `HEX`/`DEC`/`OCT`/`BIN` readouts, interactive clickable bit grid, `AND`, `OR`, `XOR`, `NAND`, `NOR`, `NOT`, `<<`, `>>`, `ROL`, `ROR`, `BSWAP`, `POPCNT`, `CLZ`, `CTZ`.
-  4. **Matrix & Vector Lab**: Arbitrary `M × N` matrices (no 3×3 cap!), `det`, `A⁻¹`, `RREF`, `Rank`, `Trace`, `Aᵀ`, `A^k`, `Solve Ax = b`, 2×2 eigenvalues, plus N-D vectors (`dot`, `cross`, magnitude, angle).
-  5. **Statistics & Probability**: Unlimited descriptive stats (mean/geo/harm, median, mode, Q1/Q3/IQR, sample/pop std dev & variance, skewness, kurtosis), Linear/Quadratic/Exponential/Logarithmic regression with `R²` and live scatter+trendline plot, Normal (PDF/CDF/inverse), Binomial, and Poisson distributions.
-  6. **Unit Converter & Constants**: 14 categories converting all units simultaneously at high precision + 28 searchable mathematical & physical constants (tap to insert into Calculator).
-  7. **Finance & Date/Time**: Compound interest / SIP with breakdown bar, Loan/Mortgage amortization schedule, Tip & bill split, Percent change & CAGR, Date difference (with business days), Unix Epoch converter.
-  8. **Number Theory**: BigInteger Miller-Rabin primality test, Pollard's rho prime factorization, next/prev primes, Euler's totient, divisor count, Extended GCD (Bézout), modular exponentiation & inverse, Chinese Remainder Theorem, Fibonacci, Lucas, Catalan, and universal **Base 2–62** converter.
-  9. **REPL Console & Symbolic CAS**: Multi-statement input (`a=3; b=4; sqrt(a^2+b^2)`), user-defined functions (`f(x)=x^2+1`), symbolic differentiation (`sderiv(x^3+sin(2*x), x)`), numeric calculus (`integrate`, `deriv`, `d2`, `sum`, `prod`), root solver (`solve`), and Durand-Kerner complex polynomial root finder (`polyroots`).
+## Features
+
+- **Scientific Calculator (Default):** Framed expression input box always visible with cursor and live preview, expandable `2nd` / `hyp` drawer, `DEG` / `RAD` / `GRAD` toggle, `FRAC` / `SCI` / `ENG` / `FIX` / `DEC` formatting, Western & Indian (`12,34,567`) digit grouping, undo/redo, memory strip (`MC`/`MR`/`M+`/`M−`/`MS`), and a Full Result Inspector (digit count, trailing zeros, primality check).
+- **Arbitrary Precision, Fractions & Complex Numbers:**
+  - Configurable **10–5,000 digits** of working precision with Stormer Machin-like `pi`, `e`, `ln2`, `ln10`, `phi`, and `tau`.
+  - Exact `BigInteger` arithmetic for huge powers, binary-splitting factorials (up to `20,000!`), `nCr`/`nPr`, and fast-doubling Fibonacci (`±100,000`).
+  - Reduced exact `Fraction` arithmetic with continued-fraction conversion and mixed-number formatting.
+  - Full arbitrary-precision `ComplexBig` support (`i^2 = -1`, `sqrt(-16) = 4i`, `e^(i*pi) + 1 = 0`, polar `r ∠ θ`).
+- **Graphing Calculator:** Multi-equation Cartesian (`y = f(x)`), Polar (`r = f(θ)`), and Parametric (`x(t), y(t)`) plots on Compose `Canvas` with pinch-to-zoom, pan, trace crosshair, root dots, and live parameter sliders.
+- **Programmer Mode:** Pinned live `HEX` / `DEC` / `OCT` / `BIN` readout above a `Keypad | Bit Grid` toggle. Selectable **8 / 16 / 32 / 64 / 128 / 256 / ∞-bit** widths, Signed/Unsigned toggle, clickable 64-bit grid, `AND`, `OR`, `XOR`, `NAND`, `NOR`, `NOT`, `<<`, `>>`, `ROL`, `ROR`, `BSWAP`, `POPCNT`, `CLZ`, and `CTZ`.
+- **Matrix & Vector Lab:** Arbitrary `M × N` matrices (no 3×3 limit) with `det`, `A⁻¹`, `RREF`, `Rank`, `Trace`, `Aᵀ`, `A^k`, `Solve Ax = b`, and 2×2 eigenvalues, plus N-D vector `dot`, `cross`, magnitude, and angle.
+- **Statistics & Distributions:** Unlimited pasted datasets (mean/geo/harm, median, mode, Q1/Q3/IQR, sample/pop variance & std dev, skewness, kurtosis), Linear/Quadratic/Exponential/Logarithmic regressions with `R²` and live scatter+trendline plot, and Normal (PDF/CDF/inverse), Binomial, and Poisson distributions.
+- **Unit Converter & Constants:** 14 categories converting all units simultaneously at high precision (including exact SI ratios & affine temperature) plus 28 searchable mathematical & physical constants (tap to insert into Calculator).
+- **Finance & Date/Time:** Compound interest / SIP with breakdown bar, Loan/Mortgage amortization schedule, Tip & bill split, Percent change & CAGR, Date difference (with business days), and Unix Epoch converter.
+- **Number Theory & Base-N:** BigInteger Miller-Rabin primality test, Pollard's rho prime factorization, next/prev primes, Euler's totient, divisor count, Extended GCD (Bézout), modular exponentiation & inverse, Chinese Remainder Theorem, Lucas, Catalan, and Base **2–62** converter.
+- **REPL Console & Symbolic CAS:** Multi-statement expressions (`a=3; b=4; sqrt(a^2+b^2)`), user-defined functions (`f(x)=x^2+1`), symbolic differentiation (`sderiv`), adaptive Simpson integration (`integrate`), derivatives (`deriv`, `d2`), `sum`/`prod`, root solver (`solve`), and Durand-Kerner complex polynomial roots (`polyroots`).
+- **Themes & Persistence:** 5 Material 3 themes (`Obsidian`, `AMOLED`, `Indigo`, `Dynamic Material You`, and `Light`) with local JSON persistence for settings, pinned/searchable history, and named memory slots.
 
 ## Architecture
 
-- `app/src/main/java/com/omnicalc/app/engine/` — 100% pure Kotlin math engines (zero Android imports; unit-testable on JVM).
-- `app/src/main/java/com/omnicalc/app/data/` — State models and local JSON persistence (`StorageManager`).
-- `app/src/main/java/com/omnicalc/app/ui/` — Material 3 Jetpack Compose UI (`Obsidian`, `AMOLED`, `Midnight Indigo`, `Dynamic Material You`, and `Paper Light` themes).
-
-## Build & Test
-
-Requires JDK 17+ and Android SDK 35.
-
-```bash
-gradle testDebugUnitTest assembleDebug
+```mermaid
+flowchart LR
+    UI["Jetpack Compose UI<br/>(9 Material 3 Screens)"] --> VM["MainViewModel<br/>StateFlow + Undo/Redo"]
+    VM --> Engine["ExpressionEngine<br/>Parser + Fast Double Graph Path"]
+    VM --> Store["StorageManager<br/>Local JSON Persistence"]
+    Engine --> Core["BigMath / Fraction / ComplexBig"]
+    Engine --> CAS["SymbolicEngine / SolverEngine"]
+    Engine --> Labs["Matrix / Stats / NumberTheory<br/>Units / Finance / Programmer"]
 ```
 
-Debug APK output: `app/build/outputs/apk/debug/app-debug.apk`
+## Installation
+
+### Download APK
+Download **`OmniCalc.apk`** (R8-shrunk **release** build) from the [Releases](https://github.com/mrblue0746-Omni/OmniCalc/releases) page (or from the latest [Actions](https://github.com/mrblue0746-Omni/OmniCalc/actions) artifact) and install it on your Android device (**Android 8.0+ / API 26+**).
+
+### Build from Source
+
+Requirements: JDK 17+, Android SDK (API 35).
+
+```bash
+git clone https://github.com/mrblue0746-Omni/OmniCalc.git
+cd OmniCalc
+./gradlew testDebugUnitTest assembleRelease
+```
+
+APK output: `app/build/outputs/apk/release/OmniCalc.apk`
+
+> **Release signing:** Set `RELEASE_KEYSTORE_PATH`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, and `RELEASE_KEY_PASSWORD` locally — or add `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` in GitHub repository secrets — to sign releases with your persistent keystore for seamless in-place upgrades. If no secrets are configured, GitHub Actions generates an ephemeral release keystore so the release APK remains signed and installable.
+
+## Quick Guide
+
+1. **Scientific Mode:** Tap status pills (`DEG`/`RAD`/`GRAD`, `50d`, `FRAC`/`AUTO`) to switch angle units, internal precision, or fraction preference. Use the expandable drawer for trig, logs, roots, calculus, and constants.
+2. **Graphing Mode:** Add Cartesian, Polar, or Parametric curves, switch **Pan/Zoom** vs **Trace ON** directly on the canvas, and drag parameter sliders (`a`, `b`, or custom names) to animate curves live.
+3. **Programmer Mode:** Tap `HEX`, `DEC`, `OCT`, or `BIN` to select the input base; the readout stays pinned while you type or switch to **Bit Grid** to toggle individual bits.
+4. **REPL Console:** Try `sderiv(x^3 + sin(2*x), x)`, `integrate(exp(-x^2), x, -3, 3)`, `factor(2^64 - 1)`, `polyroots(1, 0, 1)`, or `2^1000`.
+
+## Practical Limits
+
+OmniCalc runs entirely on-device with no remote server, with light safety bounds to prevent Android OOM crashes:
+
+- ✅ Configurable working precision from **10 to 5,000 digits** (default 50).
+- ✅ Exact integer powers up to **50,000 digits**, exact factorials up to **20,000!**, double factorials up to **35,000!!**, and Fibonacci/Lucas up to **±100,000**.
+- ❌ Symbolic CAS covers differentiation & algebraic simplification (no general symbolic integration).
+- ❌ Without persistent signing secrets configured in GitHub Actions, installing a newer CI release over an older one may require uninstalling first due to the ephemeral signing key.
+
+## Project Structure
+
+```
+app/src/main/java/com/omnicalc/app/
+├── MainActivity.kt              # Edge-to-edge shell, drawer, mode pills & sheets
+├── data/
+│   ├── AppModels.kt             # Modes, settings, history, graph & console state
+│   └── StorageManager.kt        # Local JSON persistence (internal filesDir)
+├── engine/                      # 100% pure Kotlin (zero Android imports)
+│   ├── BigMath.kt               # Arbitrary-precision pi, e, trig, log, exp, fact, fib
+│   ├── Fraction.kt              # Exact reduced rationals & continued fractions
+│   ├── Complex.kt               # Arbitrary-precision complex arithmetic
+│   ├── ExpressionEngine.kt      # Parser, evaluator, user funcs & fast graph path
+│   ├── SymbolicEngine.kt        # Symbolic AST differentiation & simplification
+│   ├── MatrixAndStats.kt        # Matrices, vectors, stats, regressions & solvers
+│   ├── NumberTheory.kt          # Miller-Rabin, Pollard's rho, totient, CRT, base 2–62
+│   ├── ConstantsAndUnits.kt     # 14 unit categories & 28 physical constants
+│   └── FinanceAndDates.kt       # TVM/SIP, loan schedule, CAGR, dates & bitwise ops
+└── ui/
+    ├── MainViewModel.kt         # StateFlow state, undo/redo & engine bridge
+    ├── theme/Theme.kt           # 5 Material 3 themes (incl. Dynamic & AMOLED)
+    ├── components/              # Keys, pills, History/Memory/Settings/Inspector sheets
+    └── screens/                 # 9 Compose screens (Calc, Graph, Prog, Matrix, etc.)
+```
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for release history.
+
+## License
+
+Licensed under the [MIT License](LICENSE).
