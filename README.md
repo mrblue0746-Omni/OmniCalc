@@ -62,8 +62,10 @@ export KEY_PASSWORD="your-key-password"
 ./gradlew assembleRelease
 ```
 
-> **Release signing & verification:** Tagged releases (`v*`) fail in CI if any `RELEASE_*` secret is missing — ephemeral signing keys are no longer generated. Back up the `.jks` file and credentials in a password manager or encrypted archive (never commit them or upload them unencrypted to cloud storage).
-> - Note: `v1.0.0` was signed with an ephemeral CI key (`d7ec455d2dbeeaec6028fffcf6354be2a68d5e234633ba91548d416b7afd5d68`), so upgrading to the first release signed with your persistent `RELEASE_*` keystore requires a one-time uninstall and reinstall.
+> **Release signing & verification:** Tagged releases (`v*`) fail in CI if any `RELEASE_*` secret is missing — ephemeral signing keys are no longer generated. Back up the `.jks` file and credentials in a password manager or encrypted archive (never commit them or upload them unencrypted to cloud storage), and **do not delete or overwrite** existing `RELEASE_*` secrets unless rotating keys.
+> - Current V2 signer DN: `CN=OmniCalc, O=OmniCalc, C=IN`
+> - Current V2 signer SHA-256: `fa867ff24be88acb5e2b71b4c107a15831c04104065a0ce8f30ac699bfc05f69`
+> - Note: Upgrading from the old ephemeral-signed `v1.0.0` to `v1.0.1+` requires a one-time uninstall and reinstall.
 
 ## Quick Guide
 
@@ -79,7 +81,7 @@ OmniCalc runs entirely on-device with no remote server, with light safety bounds
 - ✅ Configurable working precision from **10 to 5,000 digits** (default 50).
 - ✅ Exact integer powers up to **50,000 digits**, exact factorials up to **20,000!**, double factorials up to **35,000!!**, and Fibonacci/Lucas up to **±100,000**.
 - ❌ Symbolic CAS covers differentiation & algebraic simplification (no general symbolic integration).
-- ❌ `v1.0.0` used an ephemeral CI key; once persistent `RELEASE_*` secrets are configured, subsequent releases support seamless in-place upgrades.
+- ❌ Signed with a persistent release key starting in `v1.0.1` for seamless in-place upgrades (one-time reinstall if coming from `v1.0.0`).
 
 ## Project Structure
 
