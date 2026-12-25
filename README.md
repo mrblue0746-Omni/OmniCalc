@@ -3,11 +3,11 @@
 [![Android CI](https://github.com/mrblue0746-Omni/OmniCalc/actions/workflows/android.yml/badge.svg)](https://github.com/mrblue0746-Omni/OmniCalc/actions/workflows/android.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
 
-A modern Android calculator built with **Kotlin**, **Jetpack Compose**, and **Material 3** featuring an arbitrary-precision math engine (10–5,000 digits), symbolic & numeric calculus, interactive graphing, unlimited-bit programmer math, linear algebra, statistics, number theory, unit conversion, finance, and a free-form math REPL — completely offline with zero ads and zero native C/NDK dependencies.
+A modern Android calculator built with **Kotlin**, **Jetpack Compose**, and **Material 3** featuring an arbitrary-precision math engine (10–5,000 digits), symbolic & numeric calculus, interactive graphing, unlimited-bit programmer math, linear algebra, statistics, number theory, unit & currency conversion, finance, and a free-form math REPL — offline-first with zero ads and zero native C/NDK dependencies.
 
 ## Features
 
-- **Scientific Calculator (Default):** Framed expression input box always visible with cursor and live preview, expandable `2nd` / `hyp` drawer, `DEG` / `RAD` / `GRAD` toggle, `FRAC` / `SCI` / `ENG` / `FIX` / `DEC` formatting, Western & Indian (`12,34,567`) digit grouping, undo/redo, memory strip (`MC`/`MR`/`M+`/`M−`/`MS`), and a Full Result Inspector (digit count, trailing zeros, primality check).
+- **Scientific Calculator (Default):** Framed expression input box always visible with blinking cursor, tappable previous-calculation ghost line, `AnimatedContent` live preview, expandable `2nd` / `hyp` drawer, `DEG` / `RAD` / `GRAD` toggle, `FRAC` / `SCI` / `ENG` / `FIX` / `DEC` formatting, Western & Indian (`12,34,567`) digit grouping, undo/redo, hold `⌫` to clear, memory strip (`MC`/`MR`/`M+`/`M−`/`MS`), and a Full Result Inspector (digit count, trailing zeros, primality check).
 - **Arbitrary Precision, Fractions & Complex Numbers:**
   - Configurable **10–5,000 digits** of working precision with Stormer Machin-like `pi`, `e`, `ln2`, `ln10`, `phi`, and `tau`.
   - Exact `BigInteger` arithmetic for huge powers, binary-splitting factorials (up to `20,000!`), `nCr`/`nPr`, and fast-doubling Fibonacci (`±100,000`).
@@ -17,22 +17,23 @@ A modern Android calculator built with **Kotlin**, **Jetpack Compose**, and **Ma
 - **Programmer Mode:** Pinned live `HEX` / `DEC` / `OCT` / `BIN` readout above a `Keypad | Bit Grid` toggle. Selectable **8 / 16 / 32 / 64 / 128 / 256 / ∞-bit** widths, Signed/Unsigned toggle, clickable 64-bit grid, `AND`, `OR`, `XOR`, `NAND`, `NOR`, `NOT`, `<<`, `>>`, `ROL`, `ROR`, `BSWAP`, `POPCNT`, `CLZ`, and `CTZ`.
 - **Matrix & Vector Lab:** Arbitrary `M × N` matrices (no 3×3 limit) with `det`, `A⁻¹`, `RREF`, `Rank`, `Trace`, `Aᵀ`, `A^k`, `Solve Ax = b`, and 2×2 eigenvalues, plus N-D vector `dot`, `cross`, magnitude, and angle.
 - **Statistics & Distributions:** Unlimited pasted datasets (mean/geo/harm, median, mode, Q1/Q3/IQR, sample/pop variance & std dev, skewness, kurtosis), Linear/Quadratic/Exponential/Logarithmic regressions with `R²` and live scatter+trendline plot, and Normal (PDF/CDF/inverse), Binomial, and Poisson distributions.
-- **Unit Converter & Constants:** 14 categories converting all units simultaneously at high precision (including exact SI ratios & affine temperature) plus 28 searchable mathematical & physical constants (tap to insert into Calculator).
+- **Unit Converter & Constants:** 14 categories converting all units simultaneously at high precision (including exact SI ratios & affine temperature, respecting digit grouping preference) plus 28 searchable mathematical & physical constants (tap to insert into Calculator).
+- **Currency Converter:** Defaults to `USD → INR` with 38 curated currencies (flags, symbols, currency-specific decimals), exact `BigDecimal` cross-rate conversion, animated swap button, quick amount chips, optional embedded numeric keypad, comparison watchlist, and searchable 160+ currency picker. Uses free, zero-key `open.er-api.com` live rates on demand with local JSON caching and built-in offline reference fallback (`Live` / `Cached` / `Offline ref` badge).
 - **Finance & Date/Time:** Compound interest / SIP with breakdown bar, Loan/Mortgage amortization schedule, Tip & bill split, Percent change & CAGR, Date difference (with business days), and Unix Epoch converter.
 - **Number Theory & Base-N:** BigInteger Miller-Rabin primality test, Pollard's rho prime factorization, next/prev primes, Euler's totient, divisor count, Extended GCD (Bézout), modular exponentiation & inverse, Chinese Remainder Theorem, Lucas, Catalan, and Base **2–62** converter.
 - **REPL Console & Symbolic CAS:** Multi-statement expressions (`a=3; b=4; sqrt(a^2+b^2)`), user-defined functions (`f(x)=x^2+1`), symbolic differentiation (`sderiv`), adaptive Simpson integration (`integrate`), derivatives (`deriv`, `d2`), `sum`/`prod`, root solver (`solve`), and Durand-Kerner complex polynomial roots (`polyroots`).
-- **Themes & Persistence:** 5 Material 3 themes (`Obsidian`, `AMOLED`, `Indigo`, `Dynamic Material You`, and `Light`) with local JSON persistence for settings, pinned/searchable history, and named memory slots.
+- **Themes, Polish & Persistence:** 5 Material 3 themes (`Obsidian`, `AMOLED`, `Indigo`, `Dynamic Material You`, and `Light`) with swatch indicators, app-wide snackbar confirmations, Memory count badge, auto-scrolling mode pills, haptic toggles, and local JSON persistence for settings, pinned/searchable history, and named memory slots.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    UI["Jetpack Compose UI<br/>(9 Material 3 Screens)"] --> VM["MainViewModel<br/>StateFlow + Undo/Redo"]
+    UI["Jetpack Compose UI<br/>(10 Material 3 Screens)"] --> VM["MainViewModel<br/>StateFlow + Undo/Redo"]
     VM --> Engine["ExpressionEngine<br/>Parser + Fast Double Graph Path"]
-    VM --> Store["StorageManager<br/>Local JSON Persistence"]
+    VM --> Store["StorageManager / CurrencyRepository<br/>Local JSON Cache + Optional FX Fetch"]
     Engine --> Core["BigMath / Fraction / ComplexBig"]
     Engine --> CAS["SymbolicEngine / SolverEngine"]
-    Engine --> Labs["Matrix / Stats / NumberTheory<br/>Units / Finance / Programmer"]
+    Engine --> Labs["Matrix / Stats / NumberTheory<br/>Units / Currency / Finance / Programmer"]
 ```
 
 ## Installation
@@ -69,14 +70,15 @@ export KEY_PASSWORD="your-key-password"
 
 ## Quick Guide
 
-1. **Scientific Mode:** Tap status pills (`DEG`/`RAD`/`GRAD`, `50d`, `FRAC`/`AUTO`) to switch angle units, internal precision, or fraction preference. Use the expandable drawer for trig, logs, roots, calculus, and constants.
+1. **Scientific Mode:** Tap status pills (`DEG`/`RAD`/`GRAD`, `50d`, `FRAC`/`AUTO`) to switch angle units, internal precision, or fraction preference. Hold `⌫` to clear all, or tap the previous calculation line to reload it.
 2. **Graphing Mode:** Add Cartesian, Polar, or Parametric curves, switch **Pan/Zoom** vs **Trace ON** directly on the canvas, and drag parameter sliders (`a`, `b`, or custom names) to animate curves live.
-3. **Programmer Mode:** Tap `HEX`, `DEC`, `OCT`, or `BIN` to select the input base; the readout stays pinned while you type or switch to **Bit Grid** to toggle individual bits.
-4. **REPL Console:** Try `sderiv(x^3 + sin(2*x), x)`, `integrate(exp(-x^2), x, -3, 3)`, `factor(2^64 - 1)`, `polyroots(1, 0, 1)`, or `2^1000`.
+3. **Programmer Mode:** Tap `HEX`, `DEC`, `OCT`, or `BIN` to select the input base & copy; the readout stays pinned while you type or switch to **Bit Grid** to toggle individual bits.
+4. **Currency Mode:** Tap either currency card to search 160+ currencies, tap the center button to swap, toggle **Keypad** for built-in entry, or tap Refresh for live free FX rates.
+5. **REPL Console:** Try `sderiv(x^3 + sin(2*x), x)`, `integrate(exp(-x^2), x, -3, 3)`, `factor(2^64 - 1)`, `polyroots(1, 0, 1)`, or `2^1000`.
 
 ## Practical Limits
 
-OmniCalc runs entirely on-device with no remote server, with light safety bounds to prevent Android OOM crashes:
+OmniCalc is offline-first with no ads, telemetry, or remote backend (`INTERNET` permission is used solely for optional on-demand exchange-rate refresh via `open.er-api.com`), with light safety bounds to prevent Android OOM crashes:
 
 - ✅ Configurable working precision from **10 to 5,000 digits** (default 50).
 - ✅ Exact integer powers up to **50,000 digits**, exact factorials up to **20,000!**, double factorials up to **35,000!!**, and Fibonacci/Lucas up to **±100,000**.
@@ -87,9 +89,10 @@ OmniCalc runs entirely on-device with no remote server, with light safety bounds
 
 ```
 app/src/main/java/com/omnicalc/app/
-├── MainActivity.kt              # Edge-to-edge shell, drawer, mode pills & sheets
+├── MainActivity.kt              # Edge-to-edge shell, drawer, mode pills, snackbar & sheets
 ├── data/
 │   ├── AppModels.kt             # Modes, settings, history, graph & console state
+│   ├── CurrencyRepository.kt    # Free open.er-api.com FX fetcher + local JSON cache
 │   └── StorageManager.kt        # Local JSON persistence (internal filesDir)
 ├── engine/                      # 100% pure Kotlin (zero Android imports)
 │   ├── BigMath.kt               # Arbitrary-precision pi, e, trig, log, exp, fact, fib
@@ -100,12 +103,13 @@ app/src/main/java/com/omnicalc/app/
 │   ├── MatrixAndStats.kt        # Matrices, vectors, stats, regressions & solvers
 │   ├── NumberTheory.kt          # Miller-Rabin, Pollard's rho, totient, CRT, base 2–62
 │   ├── ConstantsAndUnits.kt     # 14 unit categories & 28 physical constants
+│   ├── CurrencyEngine.kt        # 38 curated currencies, offline rates & BigDecimal FX
 │   └── FinanceAndDates.kt       # TVM/SIP, loan schedule, CAGR, dates & bitwise ops
 └── ui/
-    ├── MainViewModel.kt         # StateFlow state, undo/redo & engine bridge
+    ├── MainViewModel.kt         # StateFlow state, undo/redo, FX & engine bridge
     ├── theme/Theme.kt           # 5 Material 3 themes (incl. Dynamic & AMOLED)
-    ├── components/              # Keys, pills, History/Memory/Settings/Inspector sheets
-    └── screens/                 # 9 Compose screens (Calc, Graph, Prog, Matrix, etc.)
+    ├── components/              # Keys, pills, LocalNotifier & modal sheets
+    └── screens/                 # 10 Compose screens (Calc, Graph, Prog, Currency, etc.)
 ```
 
 ## Changelog
