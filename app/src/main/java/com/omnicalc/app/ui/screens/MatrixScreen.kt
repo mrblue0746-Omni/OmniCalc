@@ -27,7 +27,7 @@ fun MatrixScreen(vm: MainViewModel) {
     var matACols by remember { mutableStateOf(3) }
     var matAText by remember { mutableStateOf("2, 1, -1\n-3, -1, 2\n-2, 1, 2") }
     var matBText by remember { mutableStateOf("8\n-11\n-3") }
-    var matResult by remember { mutableStateOf("Tap an operation below") }
+    var matResult by remember { mutableStateOf("Tap an operation above") }
     var matError by remember { mutableStateOf<String?>(null) }
 
     var vecAText by remember { mutableStateOf("3, -1, 4") }
@@ -126,12 +126,12 @@ fun MatrixScreen(vm: MainViewModel) {
 
             SectionCard(title = "Operations") {
                 val ops = listOf(
-                    "det(A)" to { runMatOp("det(A)") { a, _ -> NumberFormatter.formatDecimal(MatrixEngine.determinant(a), NumberFormatMode.AUTO, 14, 4, GroupingStyle.NONE) } },
+                    "det(A)" to { runMatOp("det(A)") { a, _ -> NumberFormatter.formatDecimal(MatrixEngine.determinant(a), NumberFormatMode.AUTO, 14, 4, settings.groupingStyle) } },
                     "A⁻¹" to { runMatOp("A⁻¹") { a, _ -> MatrixEngine.formatMatrix(MatrixEngine.inverse(a), 8) } },
                     "RREF(A)" to { runMatOp("RREF(A)") { a, _ -> MatrixEngine.formatMatrix(MatrixEngine.rref(a), 8) } },
                     "Rank(A)" to { runMatOp("Rank(A)") { a, _ -> MatrixEngine.rank(a).toString() } },
                     "Aᵀ" to { runMatOp("Transpose Aᵀ") { a, _ -> MatrixEngine.formatMatrix(MatrixEngine.transpose(a), 8) } },
-                    "Trace" to { runMatOp("Trace(A)") { a, _ -> MatrixEngine.trace(a).toPlainString() } },
+                    "Trace" to { runMatOp("Trace(A)") { a, _ -> NumberFormatter.formatDecimal(MatrixEngine.trace(a), NumberFormatMode.AUTO, 14, 4, settings.groupingStyle) } },
                     "A²" to { runMatOp("A²") { a, _ -> MatrixEngine.formatMatrix(MatrixEngine.power(a, 2), 8) } },
                     "A³" to { runMatOp("A³") { a, _ -> MatrixEngine.formatMatrix(MatrixEngine.power(a, 3), 8) } },
                     "Solve Ax=b" to {
@@ -139,7 +139,7 @@ fun MatrixScreen(vm: MainViewModel) {
                             val bm = b ?: throw CalculationException("Provide vector b in Matrix B")
                             val rhs = bm.flatten()
                             val sol = MatrixEngine.solveLinearSystem(a, rhs)
-                            sol.mapIndexed { idx, v -> "x${idx + 1} = ${NumberFormatter.formatDecimal(v, NumberFormatMode.AUTO, 12, 4, GroupingStyle.NONE)}" }
+                            sol.mapIndexed { idx, v -> "x${idx + 1} = ${NumberFormatter.formatDecimal(v, NumberFormatMode.AUTO, 12, 4, settings.groupingStyle)}" }
                                 .joinToString("\n")
                         }
                     },
@@ -201,9 +201,9 @@ fun MatrixScreen(vm: MainViewModel) {
                         val cross = if (a.size == 3 && b.size == 3) {
                             "\nA × B = [${MatrixEngine.cross3(a, b).joinToString(", ") { it.stripTrailingZeros().toPlainString() }}]"
                         } else ""
-                        "A · B = ${dot.stripTrailingZeros().toPlainString()}\n" +
-                            "|A| = ${BigMath.roundTo(magA, 12).toPlainString()}\n" +
-                            "|B| = ${BigMath.roundTo(magB, 12).toPlainString()}\n" +
+                        "A · B = ${NumberFormatter.formatDecimal(dot, NumberFormatMode.AUTO, 12, 4, settings.groupingStyle)}\n" +
+                            "|A| = ${NumberFormatter.formatDecimal(magA, NumberFormatMode.AUTO, 12, 4, settings.groupingStyle)}\n" +
+                            "|B| = ${NumberFormatter.formatDecimal(magB, NumberFormatMode.AUTO, 12, 4, settings.groupingStyle)}\n" +
                             "Angle = ${BigMath.roundTo(ang, 10).toPlainString()} ${settings.angleUnit.label}" + cross
                     } catch (e: Exception) {
                         "Error: ${e.message}"

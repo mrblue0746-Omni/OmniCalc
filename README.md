@@ -7,7 +7,7 @@ A modern Android calculator built with **Kotlin**, **Jetpack Compose**, and **Ma
 
 ## Features
 
-- **Scientific Calculator (Default):** Framed expression input box always visible with blinking cursor, tappable previous-calculation ghost line, `AnimatedContent` live preview, expandable `2nd` / `hyp` drawer, `DEG` / `RAD` / `GRAD` toggle, `FRAC` / `SCI` / `ENG` / `FIX` / `DEC` formatting, Western & Indian (`12,34,567`) digit grouping, undo/redo, hold `⌫` to clear, memory strip (`MC`/`MR`/`M+`/`M−`/`MS`), and a Full Result Inspector (digit count, trailing zeros, primality check).
+- **Scientific Calculator (Default):** Framed expression input box always visible with blinking cursor, tappable previous-calculation ghost line, `AnimatedContent` live preview, expandable `2nd` / `hyp` drawer, `DEG` / `RAD` / `GRAD` toggle, `FRAC` / `SCI` / `ENG` / `FIX` / `DEC` formatting, Indian (`12,34,567`, default), Western, & Space digit grouping applied across modes, undo/redo, memory strip (`MC`/`MR`/`M+`/`M−`/`MS`), and a Full Result Inspector (digit count, trailing zeros, primality check).
 - **Arbitrary Precision, Fractions & Complex Numbers:**
   - Configurable **10–5,000 digits** of working precision with Stormer Machin-like `pi`, `e`, `ln2`, `ln10`, `phi`, and `tau`.
   - Exact `BigInteger` arithmetic for huge powers, binary-splitting factorials (up to `20,000!`), `nCr`/`nPr`, and fast-doubling Fibonacci (`±100,000`).
@@ -70,9 +70,9 @@ export KEY_PASSWORD="your-key-password"
 
 ## Quick Guide
 
-1. **Scientific Mode:** Tap status pills (`DEG`/`RAD`/`GRAD`, `50d`, `FRAC`/`AUTO`) to switch angle units, internal precision, or fraction preference. Hold `⌫` to clear all, or tap the previous calculation line to reload it.
+1. **Scientific Mode:** Tap status pills (`DEG`/`RAD`/`GRAD`, `50d`, `FRAC`/`AUTO`) to switch angle units, internal precision, or fraction preference. Tap `AC` to clear all, or tap the previous calculation line to reload it.
 2. **Graphing Mode:** Add Cartesian, Polar, or Parametric curves, switch **Pan/Zoom** vs **Trace ON** directly on the canvas, and drag parameter sliders (`a`, `b`, or custom names) to animate curves live.
-3. **Programmer Mode:** Tap `HEX`, `DEC`, `OCT`, or `BIN` to select the input base & copy; the readout stays pinned while you type or switch to **Bit Grid** to toggle individual bits.
+3. **Programmer Mode:** Tap `HEX`, `DEC`, `OCT`, or `BIN` to select the input base (use the copy icon on any row to copy its value); the readout stays pinned while you type or switch to **Bit Grid** to toggle individual bits.
 4. **Currency Mode:** Tap either currency card to search 160+ currencies, tap the center button to swap, toggle **Keypad** for built-in entry, or tap Refresh for live free FX rates.
 5. **REPL Console:** Try `sderiv(x^3 + sin(2*x), x)`, `integrate(exp(-x^2), x, -3, 3)`, `factor(2^64 - 1)`, `polyroots(1, 0, 1)`, or `2^1000`.
 

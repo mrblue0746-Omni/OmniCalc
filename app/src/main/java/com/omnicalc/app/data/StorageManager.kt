@@ -28,7 +28,7 @@ class StorageManager(context: Context) {
                 displayDigits = sObj.optInt("displayDigits", 16).coerceIn(6, 100),
                 fixedPlaces = sObj.optInt("fixedPlaces", 4).coerceIn(0, 30),
                 formatMode = runCatching { NumberFormatMode.valueOf(sObj.optString("formatMode", "AUTO")) }.getOrDefault(NumberFormatMode.AUTO),
-                groupingStyle = runCatching { GroupingStyle.valueOf(sObj.optString("groupingStyle", "WESTERN")) }.getOrDefault(GroupingStyle.WESTERN),
+                groupingStyle = runCatching { GroupingStyle.valueOf(sObj.optString("groupingStyle", "INDIAN")) }.getOrDefault(GroupingStyle.INDIAN),
                 angleUnit = runCatching { AngleUnit.valueOf(sObj.optString("angleUnit", "DEG")) }.getOrDefault(AngleUnit.DEG),
                 fractionPreferred = sObj.optBoolean("fractionPreferred", false),
                 hapticsEnabled = sObj.optBoolean("hapticsEnabled", true),

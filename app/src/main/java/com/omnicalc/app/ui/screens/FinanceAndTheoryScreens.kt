@@ -21,6 +21,7 @@ import com.omnicalc.app.ui.components.PillBadge
 import com.omnicalc.app.ui.components.ResultBox
 import com.omnicalc.app.ui.components.SectionCard
 import com.omnicalc.app.ui.theme.LocalOmniColors
+import java.math.BigDecimal
 import java.math.BigInteger
 import java.time.LocalDate
 import java.util.Locale
@@ -29,6 +30,7 @@ import java.util.Locale
 fun FinanceScreen(vm: MainViewModel) {
     val cs = MaterialTheme.colorScheme
     val omni = LocalOmniColors.current
+    val settings by vm.settings.collectAsState()
     var tab by remember { mutableStateOf(0) } // 0=Compound, 1=Loan, 2=Percent/Tip/CAGR, 3=Date/Epoch
 
     var principal by remember { mutableStateOf("10000") }
@@ -48,7 +50,14 @@ fun FinanceScreen(vm: MainViewModel) {
     var dateB by remember { mutableStateOf(LocalDate.now().plusYears(1).toString()) }
     var epochIn by remember { mutableStateOf((System.currentTimeMillis() / 1000L).toString()) }
 
-    fun money(v: Double) = String.format(Locale.US, "%,.2f", v)
+    fun money(v: Double): String = if (!v.isFinite()) "—" else NumberFormatter.formatDecimal(
+        BigDecimal.valueOf(if (v == 0.0) 0.0 else v),
+        NumberFormatMode.FIXED,
+        30,
+        2,
+        settings.groupingStyle
+    )
+    fun fmtInt(v: Long): String = NumberFormatter.groupSignedInt(v.toString(), settings.groupingStyle)
 
     Column(
         modifier = Modifier
@@ -169,9 +178,12 @@ fun FinanceScreen(vm: MainViewModel) {
                     val diff = runCatching { DateTimeEngine.diff(LocalDate.parse(dateA.trim()), LocalDate.parse(dateB.trim())) }.getOrNull()
                     Spacer(Modifier.height(8.dp))
                     if (diff != null) {
-                        ResultBox("Calendar Span", "${diff.years}y ${diff.months}m ${diff.days}d  (${diff.totalDays} days)", accent = cs.primary)
+                        val weeksFmt = NumberFormatter.formatDecimal(
+                            BigDecimal.valueOf(diff.totalWeeks), NumberFormatMode.FIXED, 30, 1, settings.groupingStyle
+                        )
+                        ResultBox("Calendar Span", "${diff.years}y ${diff.months}m ${diff.days}d  (${fmtInt(diff.totalDays)} days)", accent = cs.primary)
                         Spacer(Modifier.height(6.dp))
-                        ResultBox("Business Days / Hours", "${diff.businessDays} weekdays  •  ${diff.totalHours} hours  •  ${String.format(Locale.US, "%.1f", diff.totalWeeks)} wks", accent = cs.secondary)
+                        ResultBox("Business Days / Hours", "${fmtInt(diff.businessDays)} weekdays  •  ${fmtInt(diff.totalHours)} hours  •  $weeksFmt wks", accent = cs.secondary)
                     }
                 }
                 SectionCard(title = "Unix Epoch Converter") {
@@ -190,6 +202,8 @@ fun FinanceScreen(vm: MainViewModel) {
 fun NumberTheoryScreen(vm: MainViewModel) {
     val cs = MaterialTheme.colorScheme
     val omni = LocalOmniColors.current
+    val settings by vm.settings.collectAsState()
+    fun fmtInt(s: String): String = NumberFormatter.groupSignedInt(s, settings.groupingStyle)
 
     var nInput by remember { mutableStateOf("123456789012345") }
     var aInput by remember { mutableStateOf("240") }
@@ -236,12 +250,12 @@ fun NumberTheoryScreen(vm: MainViewModel) {
                     PillBadge(if (isP) "PRIME ✓" else "COMPOSITE", active = isP)
                     PillBadge("${nBig.abs().toString().length} digits")
                     PillBadge("${nBig.abs().bitLength()} bits")
-                    PillBadge("Divisors: $divCount")
+                    PillBadge("Divisors: ${fmtInt(divCount)}")
                 }
                 Spacer(Modifier.height(8.dp))
                 ResultBox("Prime Factorization", factors, accent = cs.primary) { vm.sendToCalculator(nBig.toString()) }
                 Spacer(Modifier.height(6.dp))
-                ResultBox("Neighbors & Totient", "Prev prime: $prevP\nNext prime: $nextP\nEuler φ(n): $totient", accent = cs.secondary)
+                ResultBox("Neighbors & Totient", "Prev prime: ${fmtInt(prevP)}\nNext prime: ${fmtInt(nextP)}\nEuler φ(n): ${fmtInt(totient)}", accent = cs.secondary)
             }
         }
 
@@ -261,7 +275,10 @@ fun NumberTheoryScreen(vm: MainViewModel) {
                 val lcm = BigMath.lcm(a, b)
                 val mp = NumberTheory.modPow(a, b, m)
                 val inv = runCatching { NumberTheory.modInverse(a, m).toString() }.getOrElse { "None (not coprime)" }
-                "GCD(a,b) = ${eg.gcd}  |  LCM = $lcm\nBézout: ${eg.gcd} = (${eg.x})·$a + (${eg.y})·$b\na^b mod m = $mp\na⁻¹ mod m = $inv"
+                "GCD(a,b) = ${fmtInt(eg.gcd.toString())}  |  LCM = ${fmtInt(lcm.toString())}\n" +
+                    "Bézout: ${fmtInt(eg.gcd.toString())} = (${fmtInt(eg.x.toString())})·${fmtInt(a.toString())} + (${fmtInt(eg.y.toString())})·${fmtInt(b.toString())}\n" +
+                    "a^b mod m = ${fmtInt(mp.toString())}\n" +
+                    "a⁻¹ mod m = ${fmtInt(inv)}"
             }.getOrElse { "Enter valid integers" }
             ResultBox("Results", out, accent = omni.accentEmerald)
         }
@@ -273,11 +290,11 @@ fun NumberTheoryScreen(vm: MainViewModel) {
             val fib = remember(nInt) { runCatching { BigMath.fibonacci(nInt).toString() }.getOrDefault("Limit exceeded") }
             val luc = remember(nInt) { runCatching { NumberTheory.lucas(nInt).toString() }.getOrDefault("Limit exceeded") }
             val cat = remember(nInt) { if (nInt <= 1000) runCatching { NumberTheory.catalan(nInt).toString() }.getOrDefault("—") else "n ≤ 1000" }
-            ResultBox("Fibonacci F($nInt) (${fib.length} digits)", fib, accent = cs.primary)
+            ResultBox("Fibonacci F($nInt) (${fib.length} digits)", fmtInt(fib), accent = cs.primary)
             Spacer(Modifier.height(6.dp))
-            ResultBox("Lucas L($nInt)", luc, accent = cs.secondary)
+            ResultBox("Lucas L($nInt)", fmtInt(luc), accent = cs.secondary)
             Spacer(Modifier.height(6.dp))
-            ResultBox("Catalan C($nInt)", cat, accent = omni.accentCyan)
+            ResultBox("Catalan C($nInt)", fmtInt(cat), accent = omni.accentCyan)
         }
 
         SectionCard(title = "Universal Base-N Converter (2–62)") {
@@ -292,7 +309,7 @@ fun NumberTheoryScreen(vm: MainViewModel) {
                 val fb = fromBase.toInt()
                 val tb = toBase.toInt()
                 val bi = NumberTheory.fromBase(baseIn, fb)
-                "Base $tb: ${NumberTheory.toBase(bi, tb)}\nBase 10: $bi"
+                "Base $tb: ${NumberTheory.toBase(bi, tb)}\nBase 10: ${fmtInt(bi.toString())}"
             }.getOrElse { it.message ?: "Invalid base/digit" }
             ResultBox("Converted", conv, accent = omni.accentAmber)
         }

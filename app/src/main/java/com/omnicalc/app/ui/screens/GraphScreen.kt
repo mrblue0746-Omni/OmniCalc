@@ -32,15 +32,21 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.omnicalc.app.data.GraphPlotType
 import com.omnicalc.app.engine.AngleUnit
+import com.omnicalc.app.engine.GroupingStyle
+import com.omnicalc.app.engine.NumberFormatMode
+import com.omnicalc.app.engine.NumberFormatter
 import com.omnicalc.app.ui.MainViewModel
 import com.omnicalc.app.ui.components.PillBadge
 import com.omnicalc.app.ui.components.SectionCard
+import java.math.BigDecimal
 import java.util.Locale
 import kotlin.math.*
 
 @Composable
 fun GraphScreen(vm: MainViewModel) {
     val cs = MaterialTheme.colorScheme
+    val settings by vm.settings.collectAsState()
+    val grouping = settings.groupingStyle
     val equations by vm.equations.collectAsState()
     val sliders by vm.sliders.collectAsState()
 
@@ -130,7 +136,7 @@ fun GraphScreen(vm: MainViewModel) {
                         val sx = (w / 2.0 + (gx - centerX) * scale).toFloat()
                         drawLine(gridColor, Offset(sx, 0f), Offset(sx, h), strokeWidth = 1f)
                         if (abs(gx) > step * 0.1) {
-                            val lbl = formatTick(gx)
+                            val lbl = formatTick(gx, grouping)
                             drawContext.canvas.nativeCanvas.drawText(
                                 lbl, sx + 4f, originY.coerceIn(28f, h - 8f) + 22f, paint
                             )
@@ -142,7 +148,7 @@ fun GraphScreen(vm: MainViewModel) {
                         val sy = (h / 2.0 - (gy - centerY) * scale).toFloat()
                         drawLine(gridColor, Offset(0f, sy), Offset(w, sy), strokeWidth = 1f)
                         if (abs(gy) > step * 0.1) {
-                            val lbl = formatTick(gy)
+                            val lbl = formatTick(gy, grouping)
                             drawContext.canvas.nativeCanvas.drawText(
                                 lbl, originX.coerceIn(6f, w - 58f) + 6f, sy - 6f, paint
                             )
@@ -276,7 +282,7 @@ fun GraphScreen(vm: MainViewModel) {
                         modifier = Modifier.align(Alignment.BottomStart).padding(10.dp)
                     ) {
                         Text(
-                            text = "x = ${formatTick(tx)}" + (if (ty != null && ty.isFinite()) "   y = ${formatTick(ty)}" else ""),
+                            text = "x = ${formatTick(tx, grouping)}" + (if (ty != null && ty.isFinite()) "   y = ${formatTick(ty, grouping)}" else ""),
                             style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
                             color = cs.primary,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
@@ -391,10 +397,18 @@ fun GraphScreen(vm: MainViewModel) {
     }
 }
 
-private fun formatTick(v: Double): String {
+private fun formatTick(v: Double, grouping: GroupingStyle): String {
     if (abs(v) < 1e-9) return "0"
-    return if (abs(v) >= 1000 || abs(v) < 0.01) {
+    return if (abs(v) >= 1e9 || abs(v) < 0.01) {
         String.format(Locale.US, "%.1e", v)
+    } else if (abs(v) >= 1000) {
+        NumberFormatter.formatDecimal(
+            BigDecimal.valueOf(v),
+            NumberFormatMode.AUTO,
+            10,
+            2,
+            grouping
+        )
     } else if (abs(v - round(v)) < 1e-6) {
         round(v).toInt().toString()
     } else {

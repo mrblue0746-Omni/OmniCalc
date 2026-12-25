@@ -32,7 +32,7 @@ data class AppSettings(
     val displayDigits: Int = 16,
     val fixedPlaces: Int = 4,
     val formatMode: NumberFormatMode = NumberFormatMode.AUTO,
-    val groupingStyle: GroupingStyle = GroupingStyle.WESTERN,
+    val groupingStyle: GroupingStyle = GroupingStyle.INDIAN,
     val angleUnit: AngleUnit = AngleUnit.DEG,
     val fractionPreferred: Boolean = false,
     val hapticsEnabled: Boolean = true,

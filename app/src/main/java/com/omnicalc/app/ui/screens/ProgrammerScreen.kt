@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -21,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.omnicalc.app.engine.BitWidth
+import com.omnicalc.app.engine.NumberFormatter
 import com.omnicalc.app.engine.ProgrammerEngine
 import com.omnicalc.app.ui.MainViewModel
 import com.omnicalc.app.ui.components.LocalNotifier
@@ -50,7 +53,7 @@ fun ProgrammerScreen(vm: MainViewModel) {
 
     val unsigned = remember(value, width) { ProgrammerEngine.toUnsignedBits(width, value) }
     val hexStr = remember(unsigned) { ProgrammerEngine.formatGrouped(unsigned.toString(16).uppercase(), 4) }
-    val decStr = remember(value) { value.toString(10) }
+    val decStr = remember(value, settings.groupingStyle) { NumberFormatter.groupSignedInt(value.toString(10), settings.groupingStyle) }
     val octStr = remember(unsigned) { ProgrammerEngine.formatGrouped(unsigned.toString(8), 3) }
     val binStr = remember(unsigned, width) {
         val raw = unsigned.toString(2)
@@ -123,7 +126,11 @@ fun ProgrammerScreen(vm: MainViewModel) {
                 verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 if (accumulator != null && pendingOp != null) {
-                    val accDisp = accumulator!!.toString(activeBase).uppercase()
+                    val accDisp = if (activeBase == 10) {
+                        NumberFormatter.groupSignedInt(accumulator!!.toString(10), settings.groupingStyle)
+                    } else {
+                        accumulator!!.toString(activeBase).uppercase()
+                    }
                     Text(
                         text = "$accDisp  $pendingOp",
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
@@ -151,12 +158,10 @@ fun ProgrammerScreen(vm: MainViewModel) {
                             .clip(RoundedCornerShape(10.dp))
                             .clickable {
                                 vm.setProgBase(base)
-                                clipboard.setText(AnnotatedString(formatted.replace(" ", "")))
-                                notify("$label selected • copied")
                             }
                     ) {
                         Row(
-                            Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            Modifier.padding(start = 10.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
@@ -185,10 +190,24 @@ fun ProgrammerScreen(vm: MainViewModel) {
                             if (isSel) {
                                 Box(
                                     modifier = Modifier
-                                        .padding(start = 4.dp)
+                                        .padding(start = 4.dp, end = 2.dp)
                                         .width(2.dp)
                                         .height(14.dp)
                                         .background(cs.primary)
+                                )
+                            }
+                            IconButton(
+                                onClick = {
+                                    clipboard.setText(AnnotatedString(formatted.replace(" ", "").replace(",", "")))
+                                    notify("Copied $label")
+                                },
+                                modifier = Modifier.size(28.dp)
+                            ) {
+                                Icon(
+                                    Icons.Rounded.ContentCopy,
+                                    contentDescription = "Copy $label",
+                                    tint = if (isSel) cs.primary else cs.onSurfaceVariant,
+                                    modifier = Modifier.size(15.dp)
                                 )
                             }
                         }

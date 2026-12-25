@@ -14,8 +14,8 @@ enum class NumberFormatMode(val label: String) {
 }
 
 enum class GroupingStyle(val label: String) {
-    WESTERN("1,234,567"),
     INDIAN("12,34,567"),
+    WESTERN("1,234,567"),
     SPACE("1 234 567"),
     NONE("1234567")
 }
@@ -25,7 +25,7 @@ data class CalcFormatOptions(
     val displayDigits: Int = 16,
     val fixedPlaces: Int = 4,
     val formatMode: NumberFormatMode = NumberFormatMode.AUTO,
-    val groupingStyle: GroupingStyle = GroupingStyle.WESTERN,
+    val groupingStyle: GroupingStyle = GroupingStyle.INDIAN,
     val angleUnit: AngleUnit = AngleUnit.DEG,
     val fractionPreferred: Boolean = false
 )
@@ -199,5 +199,14 @@ object NumberFormatter {
             }
             GroupingStyle.NONE -> intStr
         }
+    }
+
+    fun groupSignedInt(raw: String, style: GroupingStyle): String {
+        val trimmed = raw.trim()
+        val neg = trimmed.startsWith("-")
+        val body = if (neg) trimmed.substring(1) else trimmed
+        if (body.isEmpty() || !body.all(Char::isDigit)) return raw
+        val grouped = groupDigits(body, style)
+        return if (neg) "-$grouped" else grouped
     }
 }

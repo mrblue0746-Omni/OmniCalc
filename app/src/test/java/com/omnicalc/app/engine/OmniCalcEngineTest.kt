@@ -182,9 +182,13 @@ class OmniCalcEngineTest {
 
     @Test
     fun groupingIndianAndWestern() {
+        assertEquals(GroupingStyle.INDIAN, CalcFormatOptions().groupingStyle)
         assertEquals("1,234,567", NumberFormatter.groupDigits("1234567", GroupingStyle.WESTERN))
         assertEquals("12,34,567", NumberFormatter.groupDigits("1234567", GroupingStyle.INDIAN))
         assertEquals("1 234 567", NumberFormatter.groupDigits("1234567", GroupingStyle.SPACE))
+        assertEquals("-12,34,567", NumberFormatter.groupSignedInt("-1234567", GroupingStyle.INDIAN))
+        assertEquals("-1,234,567", NumberFormatter.groupSignedInt("-1234567", GroupingStyle.WESTERN))
+        assertEquals("None", NumberFormatter.groupSignedInt("None", GroupingStyle.INDIAN))
     }
 
     @Test
@@ -200,7 +204,8 @@ class OmniCalcEngineTest {
         val backToEur = CurrencyEngine.convert(eurToInr, "INR", "EUR", rates)
         assertEquals(250.0, backToEur.toDouble(), 1e-6)
 
-        // Formatting respects currency decimals and grouping styles
+        // Formatting respects currency decimals and grouping styles (default is INDIAN)
+        assertEquals("12,34,567.89", CurrencyEngine.formatAmount(BigDecimal("1234567.89"), "INR"))
         assertEquals("12,34,567.89", CurrencyEngine.formatAmount(BigDecimal("1234567.89"), "INR", GroupingStyle.INDIAN))
         assertEquals("1,234,568", CurrencyEngine.formatAmount(BigDecimal("1234567.89"), "JPY", GroupingStyle.WESTERN))
         assertEquals("1.235", CurrencyEngine.formatAmount(BigDecimal("1.23456"), "KWD", GroupingStyle.WESTERN))

@@ -160,7 +160,7 @@ object CurrencyEngine {
     fun formatAmount(
         amount: BigDecimal,
         code: String,
-        grouping: GroupingStyle = GroupingStyle.WESTERN,
+        grouping: GroupingStyle = GroupingStyle.INDIAN,
         exactUnitRate: Boolean = false
     ): String {
         if (amount.signum() == 0) {

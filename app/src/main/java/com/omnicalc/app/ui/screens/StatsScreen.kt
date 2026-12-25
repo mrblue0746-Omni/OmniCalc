@@ -15,16 +15,21 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.omnicalc.app.engine.DescriptiveStats
+import com.omnicalc.app.engine.NumberFormatMode
+import com.omnicalc.app.engine.NumberFormatter
 import com.omnicalc.app.engine.RegressionResult
 import com.omnicalc.app.engine.StatsEngine
 import com.omnicalc.app.ui.MainViewModel
 import com.omnicalc.app.ui.components.ResultBox
 import com.omnicalc.app.ui.components.SectionCard
+import java.math.BigDecimal
 import java.util.Locale
+import kotlin.math.abs
 
 @Composable
 fun StatsScreen(vm: MainViewModel) {
     val cs = MaterialTheme.colorScheme
+    val settings by vm.settings.collectAsState()
     var tab by remember { mutableStateOf(0) } // 0=Describe, 1=Regression, 2=Distributions
 
     var dataInput by remember { mutableStateOf("12, 15, 18, 22, 22, 25, 29, 31, 35, 42") }
@@ -43,7 +48,20 @@ fun StatsScreen(vm: MainViewModel) {
     var p3 by remember { mutableStateOf("1") }
     var distOut by remember { mutableStateOf("") }
 
-    fun fmt(v: Double?): String = if (v == null || !v.isFinite()) "—" else String.format(Locale.US, "%.6g", v)
+    fun fmt(v: Double?): String {
+        if (v == null || !v.isFinite()) return "—"
+        return if (v == 0.0 || (abs(v) >= 1e-4 && abs(v) < 1e12)) {
+            NumberFormatter.formatDecimal(
+                BigDecimal.valueOf(if (v == 0.0) 0.0 else v),
+                NumberFormatMode.AUTO,
+                6,
+                4,
+                settings.groupingStyle
+            )
+        } else {
+            String.format(Locale.US, "%.6g", v)
+        }
+    }
 
     LaunchedEffect(Unit) {
         stats = runCatching {

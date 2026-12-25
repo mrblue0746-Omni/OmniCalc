@@ -10,10 +10,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -46,7 +44,6 @@ import com.omnicalc.app.ui.components.PillBadge
 import com.omnicalc.app.ui.components.ResultInspectorSheet
 import com.omnicalc.app.ui.theme.LocalOmniColors
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CalculatorScreen(
     vm: MainViewModel,
@@ -285,7 +282,7 @@ fun CalculatorScreen(
                                         )
                                     } else {
                                         Text(
-                                            text = "Hold ⌫ to clear",
+                                            text = "Ready",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = cs.onSurfaceVariant.copy(alpha = 0.55f)
                                         )
@@ -500,23 +497,16 @@ fun CalculatorScreen(
                             .weight(1f)
                             .height(mainKeyHeight)
                             .clip(RoundedCornerShape(18.dp))
-                            .combinedClickable(
-                                onClick = {
-                                    if (haptics) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    vm.backspace()
-                                },
-                                onLongClick = {
-                                    if (haptics) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    vm.clearAll()
-                                    notify("Cleared")
-                                }
-                            ),
+                            .clickable {
+                                if (haptics) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                vm.backspace()
+                            },
                         color = omni.numberKey,
                         shape = RoundedCornerShape(18.dp),
                         border = BorderStroke(0.75.dp, cs.outlineVariant.copy(alpha = 0.65f))
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.AutoMirrored.Rounded.Backspace, "Backspace (hold to clear)", tint = cs.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                            Icon(Icons.AutoMirrored.Rounded.Backspace, "Backspace", tint = cs.onSurfaceVariant, modifier = Modifier.size(20.dp))
                         }
                     }
                     OmniKey("=", Modifier.weight(1f).height(mainKeyHeight), omni.equalsKey, omni.equalsKeyText, 24.sp, FontWeight.Bold, cornerRadius = 18, hapticsEnabled = haptics) {

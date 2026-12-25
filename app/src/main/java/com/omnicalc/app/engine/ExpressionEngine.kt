@@ -739,8 +739,8 @@ class ExpressionEngine {
                 "arg" -> CalcValue.Real(a1().asComplex().arg(options.angleUnit, p))
                 "polar" -> {
                     val c = a1().asComplex()
-                    val r = NumberFormatter.formatDecimal(c.abs(p), NumberFormatMode.AUTO, options.displayDigits, 4, GroupingStyle.NONE)
-                    val ang = NumberFormatter.formatDecimal(c.arg(options.angleUnit, p), NumberFormatMode.AUTO, options.displayDigits, 4, GroupingStyle.NONE)
+                    val r = NumberFormatter.formatDecimal(c.abs(p), NumberFormatMode.AUTO, options.displayDigits, 4, options.groupingStyle)
+                    val ang = NumberFormatter.formatDecimal(c.arg(options.angleUnit, p), NumberFormatMode.AUTO, options.displayDigits, 4, options.groupingStyle)
                     CalcValue.Text("$r ∠ $ang${if (options.angleUnit == AngleUnit.DEG) "°" else ""}")
                 }
                 "floor" -> CalcValue.Real(BigMath.floor(r1()))
