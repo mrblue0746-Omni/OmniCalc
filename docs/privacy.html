@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — OmniCalc</title>
+  <meta name="description" content="Privacy Policy for OmniCalc for Android. No personal data collection, no ads, no analytics, and optional currency rate fetches via open.er-api.com.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <img src="./favicon.svg" alt="" width="30" height="30">
+        <span>OmniCalc</span>
+      </a>
+      <div class="header-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme"></button>
+        <a class="btn btn-secondary btn-sm" href="./">Back to home</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container doc-main">
+    <h1>Privacy Policy</h1>
+    <p class="doc-updated">Last updated: December 25, 2026 &middot; App package: <code>com.omnicalc.app</code></p>
+
+    <p>
+      <strong>OmniCalc</strong> is designed to work privately on your device. It does not require an account, does not display advertisements, and does not include analytics, crash-reporting, or third-party tracking SDKs.
+    </p>
+
+    <h2>Information we collect</h2>
+    <p>OmniCalc does <strong>not</strong> collect, sell, rent, or share personal information with the developer or third parties.</p>
+
+    <h2>On-device storage</h2>
+    <p>All app data &mdash; calculation history, memory slots, user variables/functions, graph equations, sliders, cached currency rates, and settings &mdash; is stored locally inside the app&rsquo;s private storage on your device. You can clear history or currency cache anytime from Settings, or remove everything by clearing app data / uninstalling the app.</p>
+
+    <h2>Network permission (<code>INTERNET</code>)</h2>
+    <p>OmniCalc declares <code>android.permission.INTERNET</code> solely for the optional <strong>Currency Converter</strong> exchange-rate refresh. When you request or refresh live rates, the app performs a standard anonymous HTTPS GET request to <code>open.er-api.com</code> (ExchangeRate-API&rsquo;s open endpoint) without API keys or user identifiers. As with any HTTPS request, the remote server receives standard network metadata such as your IP address and request timestamp under its own service terms. All other modes run 100% offline, and Currency Converter works offline using its built-in reference rates and local cache.</p>
+
+    <h2>Changes to this policy</h2>
+    <p>If future versions of OmniCalc change how data or permissions are handled, this page will be updated alongside the corresponding release notes in the public GitHub repository.</p>
+
+    <h2>Contact &amp; source code</h2>
+    <p>
+      OmniCalc is open-source software licensed under the MIT License. You can inspect the source code or ask privacy questions via the <a class="text-link" href="https://github.com/mrblue0746-Omni/OmniCalc/issues" target="_blank" rel="noopener">GitHub Issue Tracker</a>.
+    </p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; 2026 mrblue0746-Omni &middot; OmniCalc</span>
+      <div class="footer-links">
+        <a href="./">Home</a>
+        <a href="https://github.com/mrblue0746-Omni/OmniCalc" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

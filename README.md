@@ -1,6 +1,7 @@
 # OmniCalc
 
 [![Android CI](https://github.com/mrblue0746-Omni/OmniCalc/actions/workflows/android.yml/badge.svg)](https://github.com/mrblue0746-Omni/OmniCalc/actions/workflows/android.yml)
+[![Website](https://img.shields.io/badge/Website-GitHub%20Pages-38bdf8.svg)](https://mrblue0746-omni.github.io/OmniCalc/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
 
 A modern Android calculator built with **Kotlin**, **Jetpack Compose**, and **Material 3** featuring an arbitrary-precision math engine (10–5,000 digits), symbolic & numeric calculus, interactive graphing, unlimited-bit programmer math, linear algebra, statistics, number theory, unit & currency conversion, finance, and a free-form math REPL — offline-first with zero ads and zero native C/NDK dependencies.

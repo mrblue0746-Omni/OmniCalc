@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108" role="img" aria-label="OmniCalc icon">
+  <rect width="108" height="108" rx="24" fill="#0C111B"/>
+  <circle cx="54" cy="54" r="44" fill="#162238"/>
+  <path d="M34,54 C34,42 46,42 54,54 C62,66 74,66 74,54 C74,42 62,42 54,54 C46,66 34,66 34,54 Z"
+        fill="none" stroke="#38BDF8" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M54,28 L54,36 M50,32 L58,32"
+        fill="none" stroke="#A78BFA" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M45,74 L63,74 M45,81 L63,81"
+        fill="none" stroke="#F8FAFC" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OmniCalc — Arbitrary-Precision Android Calculator</title>
+  <meta name="description" content="OmniCalc is a free, open-source, ad-free Android calculator built with Kotlin and Jetpack Compose: 10–5,000 digit precision, 10 modes, live & offline Currency Converter, Graphing, Programmer, Matrices, Calculus, and Indian/Western digit grouping.">
+  <meta property="og:title" content="OmniCalc — Arbitrary-Precision Android Calculator">
+  <meta property="og:description" content="10 calculator modes, up to 5,000 digits of working precision, live/offline currency conversion, zero ads, MIT licensed.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mrblue0746-omni.github.io/OmniCalc/">
+  <link rel="canonical" href="https://mrblue0746-omni.github.io/OmniCalc/">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./" id="brand-link">
+        <img src="./favicon.svg" alt="" width="30" height="30">
+        <span>OmniCalc</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#modes">Modes</a>
+        <a href="#highlights">Highlights</a>
+        <a href="#install">Install &amp; Verify</a>
+        <a href="#privacy">Privacy</a>
+      </nav>
+      <div class="header-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+        <a class="btn btn-primary btn-sm" id="header-download-btn" data-download-apk href="https://github.com/mrblue0746-Omni/OmniCalc/releases/download/v1.1.1/OmniCalc.apk">Download APK</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1>Serious math on Android, without artificial limits.</h1>
+          <p class="hero-lead">
+            OmniCalc is a fast, open-source calculator built with Kotlin and Jetpack Compose. Compute to 5,000 digits, plot curves, flip bits, invert M&times;N matrices, convert 160+ currencies offline or live, and format every screen in Indian or Western digit grouping.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" id="hero-download-btn" data-download-apk href="https://github.com/mrblue0746-Omni/OmniCalc/releases/download/v1.1.1/OmniCalc.apk">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Download <span data-release-version>v1.1.1</span> APK</span>
+            </a>
+            <a class="btn btn-secondary" id="hero-github-btn" href="https://github.com/mrblue0746-Omni/OmniCalc" target="_blank" rel="noopener">
+              View Source on GitHub
+            </a>
+            <a class="btn btn-quiet" id="hero-releases-link" data-release-page href="https://github.com/mrblue0746-Omni/OmniCalc/releases/tag/v1.1.1" target="_blank" rel="noopener">
+              Release notes &rarr;
+            </a>
+          </div>
+          <div class="release-meta" aria-label="Latest release metadata">
+            <span>Version <strong data-release-version>v1.1.1</strong></span>
+            <span>Size <strong data-release-size>1.40 MB</strong></span>
+            <span>Updated <strong data-release-date>Dec 25, 2026</strong></span>
+            <span>Android <strong>8.0+</strong></span>
+            <span>License <strong>MIT</strong></span>
+          </div>
+          <div class="hero-facts">
+            <div class="fact">
+              <div class="fact-value">5,000 digits</div>
+              <div class="fact-label">Working BigDecimal precision</div>
+            </div>
+            <div class="fact">
+              <div class="fact-value">10 modes</div>
+              <div class="fact-label">From Sci &amp; FX to CAS REPL</div>
+            </div>
+            <div class="fact">
+              <div class="fact-value">0 trackers</div>
+              <div class="fact-label">No ads, telemetry, or logins</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="phone-frame" role="region" aria-label="Interactive OmniCalc preview">
+            <div class="phone-screen">
+              <div class="phone-topbar">
+                <div class="phone-tabs" role="tablist" aria-label="Preview mode">
+                  <button type="button" class="phone-tab" id="tab-calc" data-tab="calc" role="tab" aria-selected="true">Calc</button>
+                  <button type="button" class="phone-tab" id="tab-fx" data-tab="fx" role="tab" aria-selected="false">FX</button>
+                  <button type="button" class="phone-tab" id="tab-prog" data-tab="prog" role="tab" aria-selected="false">Prog</button>
+                </div>
+                <select id="grouping-style" class="grouping-select" aria-label="Digit grouping style">
+                  <option value="INDIAN" selected>12,34,567</option>
+                  <option value="WESTERN">1,234,567</option>
+                  <option value="SPACE">1 234 567</option>
+                  <option value="NONE">None</option>
+                </select>
+              </div>
+
+              <!-- Scientific Demo Panel -->
+              <div id="panel-calc" class="demo-panel" role="tabpanel" aria-labelledby="tab-calc">
+                <div class="calc-display">
+                  <div class="calc-status">
+                    <button type="button" class="mini-pill" id="angle-toggle">DEG</button>
+                    <span>Ready</span>
+                  </div>
+                  <div class="calc-prev" id="calc-prev" title="Tap to reload"></div>
+                  <div class="calc-input" id="calc-input" aria-live="polite">123456+789</div>
+                  <div class="calc-result" id="calc-result" aria-live="polite">1,24,245</div>
+                </div>
+                <div class="calc-fn-row">
+                  <button type="button" class="key key-fn" data-calc-key="sin">sin</button>
+                  <button type="button" class="key key-fn" data-calc-key="cos">cos</button>
+                  <button type="button" class="key key-fn" data-calc-key="sqrt">&radic;</button>
+                  <button type="button" class="key key-fn" data-calc-key="ln">ln</button>
+                  <button type="button" class="key key-fn" data-calc-key="^">x&#x2B8;</button>
+                </div>
+                <div class="calc-keypad">
+                  <button type="button" class="key key-clear" data-calc-key="AC">AC</button>
+                  <button type="button" class="key key-fn" data-calc-key="(">(</button>
+                  <button type="button" class="key key-fn" data-calc-key=")">)</button>
+                  <button type="button" class="key key-op" data-calc-key="÷">&divide;</button>
+
+                  <button type="button" class="key" data-calc-key="7">7</button>
+                  <button type="button" class="key" data-calc-key="8">8</button>
+                  <button type="button" class="key" data-calc-key="9">9</button>
+                  <button type="button" class="key key-op" data-calc-key="×">&times;</button>
+
+                  <button type="button" class="key" data-calc-key="4">4</button>
+                  <button type="button" class="key" data-calc-key="5">5</button>
+                  <button type="button" class="key" data-calc-key="6">6</button>
+                  <button type="button" class="key key-op" data-calc-key="−">&minus;</button>
+
+                  <button type="button" class="key" data-calc-key="1">1</button>
+                  <button type="button" class="key" data-calc-key="2">2</button>
+                  <button type="button" class="key" data-calc-key="3">3</button>
+                  <button type="button" class="key key-op" data-calc-key="+">+</button>
+
+                  <button type="button" class="key" data-calc-key="0">0</button>
+                  <button type="button" class="key" data-calc-key=".">.</button>
+                  <button type="button" class="key key-fn" data-calc-key="DEL" aria-label="Backspace">&#9003;</button>
+                  <button type="button" class="key key-eq" data-calc-key="=">=</button>
+                </div>
+              </div>
+
+              <!-- Currency Demo Panel -->
+              <div id="panel-fx" class="demo-panel" role="tabpanel" aria-labelledby="tab-fx" hidden>
+                <div class="fx-card">
+                  <div class="fx-label"><span>From</span><span>Offline ref</span></div>
+                  <div class="fx-row">
+                    <select id="fx-from" class="fx-select" aria-label="Source currency">
+                      <option value="USD" selected>USD</option>
+                      <option value="INR">INR</option>
+                      <option value="EUR">EUR</option>
+                      <option value="GBP">GBP</option>
+                      <option value="AED">AED</option>
+                      <option value="SGD">SGD</option>
+                      <option value="JPY">JPY</option>
+                      <option value="AUD">AUD</option>
+                      <option value="CAD">CAD</option>
+                      <option value="CHF">CHF</option>
+                      <option value="KWD">KWD</option>
+                    </select>
+                    <input id="fx-amount" class="fx-input" type="number" step="any" value="100" aria-label="Amount to convert">
+                  </div>
+                </div>
+                <div class="fx-swap-wrap">
+                  <button type="button" id="fx-swap" class="fx-swap" aria-label="Swap currencies">&#8645;</button>
+                </div>
+                <div class="fx-card">
+                  <div class="fx-label"><span>Converted</span><span>Exact decimals</span></div>
+                  <div class="fx-row">
+                    <select id="fx-to" class="fx-select" aria-label="Target currency">
+                      <option value="INR" selected>INR</option>
+                      <option value="USD">USD</option>
+                      <option value="EUR">EUR</option>
+                      <option value="GBP">GBP</option>
+                      <option value="AED">AED</option>
+                      <option value="SGD">SGD</option>
+                      <option value="JPY">JPY</option>
+                      <option value="AUD">AUD</option>
+                      <option value="CAD">CAD</option>
+                      <option value="CHF">CHF</option>
+                      <option value="KWD">KWD</option>
+                    </select>
+                    <div id="fx-output" class="fx-output">₹ 9,295.47</div>
+                  </div>
+                </div>
+                <div class="fx-chips" id="fx-chips" aria-label="Quick amounts"></div>
+                <div class="fx-rate-box">
+                  <strong id="fx-forward">1 USD = ₹92.9547 INR</strong>
+                  <span id="fx-reverse">1 INR = $0.0108 USD</span>
+                </div>
+                <p class="fx-note">Uses OmniCalc&rsquo;s built-in Dec 25, 2026 reference snapshot. The Android app refreshes 160+ currencies live on demand.</p>
+              </div>
+
+              <!-- Programmer Demo Panel -->
+              <div id="panel-prog" class="demo-panel" role="tabpanel" aria-labelledby="tab-prog" hidden>
+                <input id="prog-input" class="prog-input" type="text" value="1234567" aria-label="Programmer value input">
+                <div class="prog-rows">
+                  <button type="button" class="prog-row" data-prog-base="16" aria-pressed="false">
+                    <span class="prog-tag">HEX</span>
+                    <span class="prog-val" id="prog-hex">12 D687</span>
+                  </button>
+                  <button type="button" class="prog-row" data-prog-base="10" aria-pressed="true">
+                    <span class="prog-tag">DEC</span>
+                    <span class="prog-val" id="prog-dec">12,34,567</span>
+                  </button>
+                  <button type="button" class="prog-row" data-prog-base="8" aria-pressed="false">
+                    <span class="prog-tag">OCT</span>
+                    <span class="prog-val" id="prog-oct">455 3207</span>
+                  </button>
+                  <button type="button" class="prog-row" data-prog-base="2" aria-pressed="false">
+                    <span class="prog-tag">BIN</span>
+                    <span class="prog-val" id="prog-bin">0001 0010 1101 0110 1000 0111</span>
+                  </button>
+                </div>
+                <div class="prog-meta">
+                  <span id="prog-pop">POP: 11</span>
+                  <span id="prog-bits">BITS: 21</span>
+                </div>
+                <div class="prog-actions">
+                  <button type="button" class="key key-fn" data-prog-op="SHL">&lt;&lt; 1</button>
+                  <button type="button" class="key key-fn" data-prog-op="SHR">&gt;&gt; 1</button>
+                  <button type="button" class="key key-fn" data-prog-op="NOT">NOT</button>
+                  <button type="button" class="key key-fn" data-prog-op="XOR">XOR FF</button>
+                  <button type="button" class="key key-fn" data-prog-op="INC">+ 1</button>
+                  <button type="button" class="key key-clear" data-prog-op="AC">AC</button>
+                </div>
+                <p class="fx-note">Select a base row to edit directly. Toggle the grouping dropdown above to see DEC update live.</p>
+              </div>
+            </div>
+          </div>
+          <p class="phone-caption">Interactive web preview &mdash; try switching grouping (<code>12,34,567</code> vs <code>1,234,567</code>) across all three tabs.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="modes">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">10 built-in modes</p>
+          <h2>Everything from quick arithmetic to symbolic calculus.</h2>
+          <p>Switch cleanly from the top mode strip without ads, clutter, or switching apps.</p>
+        </div>
+        <div class="modes-grid">
+          <article class="mode-item">
+            <span class="mode-index">01</span>
+            <div>
+              <h3>Scientific Calculator</h3>
+              <p>Framed input box with live preview, 10&ndash;5,000 digit precision, exact fractions, complex numbers, <code>2nd</code>/<code>hyp</code> drawer, undo/redo, memory strip, and Full Result Inspector.</p>
+            </div>
+          </article>
+          <article class="mode-item">
+            <span class="mode-index">02</span>
+            <div>
+              <h3>Currency Converter <span class="mode-tag">Live + Offline</span></h3>
+              <p>Defaults to <code>USD &rarr; INR</code> with 38 curated currencies, searchable 160+ picker, comparison watchlist, optional embedded keypad, and free zero-key <code>open.er-api.com</code> refresh.</p>
+            </div>
+          </article>
+          <article class="mode-item">
+            <span class="mode-index">03</span>
+            <div>
+              <h3>Graphing</h3>
+              <p>Multi-curve Cartesian, Polar, and Parametric plots with pinch-to-zoom, pan, live trace coordinates, root highlights, and interactive parameter sliders.</p>
+            </div>
+          </article>
+          <article class="mode-item">
+            <span class="mode-index">04</span>
+            <div>
+              <h3>Programmer</h3>
+              <p>Pinned live <code>HEX</code>/<code>DEC</code>/<code>OCT</code>/<code>BIN</code> readouts, 8/16/32/64-bit or arbitrary precision, interactive Bit Grid, bitwise shifts/rotates/byte-swap, and dedicated raw-value copy icons.</p>
+            </div>
+          </article>
+          <article class="mode-item">
+            <span class="mode-index">05</span>
+            <div>
+              <h3>Matrix &amp; Vector Lab</h3>
+              <p>Arbitrary M&times;N matrices (no 3&times;3 cap) with determinant, inverse, RREF, rank, trace, powers, <code>Ax = b</code> solver, 2&times;2 eigenvalues, and N-dimensional vectors with 3D cross product.</p>
+            </div>
+          </article>
+          <article class="mode-item">
+            <span class="mode-index">06</span>
+            <div>
+              <h3>Statistics &amp; Regression</h3>
+              <p>Unlimited datasets, mean/median/mode/quartiles/skew/kurtosis, linear/quad/exp/log curve fitting with charts, and Normal, Binomial, and Poisson distributions.</p>
+            </div>
+          </article>
+          <article class="mode-item">
+            <span class="mode-index">07</span>
+            <div>
+              <h3>Unit Converter</h3>
+              <p>14 categories covering length, mass, temperature, speed, data, energy, pressure, and more, plus 28 scientific constants ready to tap and copy.</p>
+            </div>
+          </article>
+          <article class="mode-item">
+            <span class="mode-index">08</span>
+            <div>
+              <h3>Finance &amp; Dates</h3>
+              <p>Compound interest &amp; SIP breakdown bar, loan amortization schedules, tip/split bill, CAGR, date spans with weekday/hour counts, and Unix epoch converter.</p>
+            </div>
+          </article>
+          <article class="mode-item">
+            <span class="mode-index">09</span>
+            <div>
+              <h3>Number Theory</h3>
+              <p>BigInteger primality testing, factorization, Euler totient, divisor counts, modular exponentiation/inverses, extended GCD, Fibonacci/Lucas/Catalan sequences, and base 2&ndash;62 conversion.</p>
+            </div>
+          </article>
+          <article class="mode-item">
+            <span class="mode-index">10</span>
+            <div>
+              <h3>REPL Console &amp; CAS</h3>
+              <p>Notebook interface supporting symbolic derivatives (<code>sderiv</code>), numerical integrals, polynomial roots, user variables, and custom functions like <code>f(x) = x^2 + 3*x + 1</code>.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="highlights">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">Built for clarity</p>
+          <h2>Consistent formatting, fast engine, five Material 3 themes.</h2>
+        </div>
+        <div class="highlights-grid">
+          <div class="highlight-col">
+            <h3>Indian grouping by default</h3>
+            <p>Change digit grouping once in Settings and every applicable screen &mdash; Calc, Currency, Units, Programmer DEC, Finance, Theory, Stats, Matrix scalars, and Graph ticks &mdash; updates together.</p>
+            <div class="highlight-sample">12,34,567.89 &middot; 1,234,567.89<br>1 234 567.89 &middot; 1234567.89</div>
+          </div>
+          <div class="highlight-col">
+            <h3>True arbitrary precision</h3>
+            <p>Exact <code>BigInteger</code> arithmetic handles binary-splitting factorials up to <code>20,000!</code>, Machin-like <code>&pi;</code>, and fast-doubling Fibonacci without silent floating-point overflow.</p>
+            <div class="highlight-sample">fib(100) = 354,224,848,179,261,915,075</div>
+          </div>
+          <div class="highlight-col">
+            <h3>Persistent signed releases</h3>
+            <p>Every tagged release is compiled and signed automatically via GitHub Actions using a persistent key, so new versions install cleanly over existing builds without losing history.</p>
+            <div class="highlight-sample">CN=OmniCalc, O=OmniCalc, C=IN</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="install">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-eyebrow">Install &amp; verify</p>
+          <h2>Direct APK download or automatic updates via Obtainium.</h2>
+          <p>Free forever, signed from GitHub Actions, with no debug builds attached to releases.</p>
+        </div>
+        <div class="install-layout">
+          <ol class="steps-list">
+            <li class="step-row">
+              <span class="step-num">1</span>
+              <div>
+                <h3>Download the signed APK</h3>
+                <p>Grab <a class="text-link" data-download-apk href="https://github.com/mrblue0746-Omni/OmniCalc/releases/download/v1.1.1/OmniCalc.apk">OmniCalc.apk (<span data-release-version>v1.1.1</span>)</a> directly from GitHub Releases (requires Android 8.0 / API 26 or newer).</p>
+              </div>
+            </li>
+            <li class="step-row">
+              <span class="step-num">2</span>
+              <div>
+                <h3>Verify integrity (optional)</h3>
+                <p>Compare your download&rsquo;s SHA-256 digest and signing certificate fingerprint with the values shown here before installing.</p>
+              </div>
+            </li>
+            <li class="step-row">
+              <span class="step-num">3</span>
+              <div>
+                <h3>Install &amp; stay updated</h3>
+                <p>Open the APK on your Android device (allow installs from your browser when prompted). To auto-update directly from GitHub Releases, paste the repository URL into <strong>Obtainium</strong>.</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="verify-panel" aria-label="Verification checksums">
+            <div>
+              <div class="verify-item-label">
+                <span>Latest APK SHA-256 (<span data-release-version>v1.1.1</span>)</span>
+                <button type="button" class="copy-btn" data-copy-target="apk-sha256">Copy</button>
+              </div>
+              <code class="hash-code" id="apk-sha256">65606200703a8e6effebf31792366268f147d3136e4582b30f5856f9f3958540</code>
+            </div>
+            <div>
+              <div class="verify-item-label">
+                <span>Signing Certificate SHA-256</span>
+                <button type="button" class="copy-btn" data-copy-target="cert-sha256">Copy</button>
+              </div>
+              <code class="hash-code" id="cert-sha256">fa867ff24be88acb5e2b71b4c107a15831c04104065a0ce8f30ac699bfc05f69</code>
+            </div>
+            <div>
+              <div class="verify-item-label">
+                <span>Obtainium Repository URL</span>
+                <button type="button" class="copy-btn" data-copy-target="repo-url">Copy</button>
+              </div>
+              <code class="hash-code" id="repo-url">https://github.com/mrblue0746-Omni/OmniCalc</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="privacy">
+      <div class="container">
+        <div class="privacy-band">
+          <div>
+            <h3>Privacy-first by design</h3>
+            <p>OmniCalc collects zero personal data, shows zero ads, and includes no analytics or third-party tracking SDKs. History, memory slots, graph equations, and settings remain on your device.</p>
+            <ul>
+              <li><strong>Single permission:</strong> <code>android.permission.INTERNET</code>, used solely for optional on-demand exchange-rate refreshes from <code>open.er-api.com</code>.</li>
+              <li><strong>Works offline:</strong> Ships with built-in reference currency rates and a local JSON cache.</li>
+            </ul>
+            <p style="margin-top: 14px;"><a class="text-link" href="./privacy.html">Read full Privacy Policy &rarr;</a></p>
+          </div>
+          <div>
+            <h3>Open source &amp; transparent</h3>
+            <p>Built with Kotlin, Jetpack Compose, and Material 3 under the permissive <strong>MIT License</strong>. Inspect the code, review every CI build log, report issues, or fork it for your own workflow.</p>
+            <ul>
+              <li><a class="text-link" href="https://github.com/mrblue0746-Omni/OmniCalc/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Full Changelog</a></li>
+              <li><a class="text-link" href="https://github.com/mrblue0746-Omni/OmniCalc/actions" target="_blank" rel="noopener">GitHub Actions Build Logs</a></li>
+              <li><a class="text-link" href="https://github.com/mrblue0746-Omni/OmniCalc/issues" target="_blank" rel="noopener">Issue Tracker &amp; Feedback</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; 2026 mrblue0746-Omni &middot; OmniCalc &middot; MIT License</span>
+      <div class="footer-links">
+        <a href="https://github.com/mrblue0746-Omni/OmniCalc" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/mrblue0746-Omni/OmniCalc/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="https://github.com/mrblue0746-Omni/OmniCalc/blob/main/LICENSE" target="_blank" rel="noopener">License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
