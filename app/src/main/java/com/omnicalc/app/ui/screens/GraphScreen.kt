@@ -55,7 +55,9 @@ fun GraphScreen(vm: MainViewModel) {
     var scale by remember { mutableStateOf(55.0) } // pixels per unit
     var traceMode by remember { mutableStateOf(false) }
     var traceX by remember { mutableStateOf<Double?>(null) }
+    var traceY by remember { mutableStateOf<Double?>(null) }
     var newSliderName by remember { mutableStateOf("") }
+    var sliderError by remember { mutableStateOf<String?>(null) }
 
     val sliderVars = remember(sliders) {
         sliders.associate { it.name to it.value }
@@ -89,8 +91,9 @@ fun GraphScreen(vm: MainViewModel) {
                                 detectDragGestures { change, _ ->
                                     change.consume()
                                     val w = size.width
-                                    val mathX = centerX + (change.position.x - w / 2.0) / scale
-                                    traceX = mathX
+                                    val h = size.height
+                                    traceX = centerX + (change.position.x - w / 2.0) / scale
+                                    traceY = centerY - (change.position.y - h / 2.0) / scale
                                 }
                             } else {
                                 detectTransformGestures { _, pan, zoom, _ ->
@@ -204,6 +207,40 @@ fun GraphScreen(vm: MainViewModel) {
                                     prevY = y
                                 }
                             }
+                            GraphPlotType.CARTESIAN_Y -> {
+                                val samples = 420
+                                var prevX = Double.NaN
+                                for (i in 0..samples) {
+                                    val y = minY + (maxY - minY) * i / samples
+                                    val x = runCatching {
+                                        vm.engine.evalDouble(eq.expr, sliderVars + ("y" to y), AngleUnit.RAD)
+                                    }.getOrDefault(Double.NaN)
+                                    if (!x.isFinite() || abs(x - centerX) > (maxX - minX) * 8) {
+                                        started = false
+                                        prevX = Double.NaN
+                                        continue
+                                    }
+                                    // Y-intercept highlight when x crosses 0
+                                    if (prevX.isFinite() && prevX * x <= 0.0 && abs(prevX - x) < (maxX - minX) * 0.5) {
+                                        val frac = abs(prevX) / (abs(prevX) + abs(x)).coerceAtLeast(1e-12)
+                                        val ry = minY + (maxY - minY) * (i - 1 + frac) / samples
+                                        val rsy = (h / 2.0 - (ry - centerY) * scale).toFloat()
+                                        if (originX in 0f..w) {
+                                            drawCircle(bgHighlight, radius = 7f, center = Offset(originX, rsy))
+                                            drawCircle(curveColor, radius = 4.5f, center = Offset(originX, rsy))
+                                        }
+                                    }
+                                    val sx = (w / 2.0 + (x - centerX) * scale).toFloat()
+                                    val sy = (h / 2.0 - (y - centerY) * scale).toFloat()
+                                    if (!started || (prevX.isFinite() && abs(x - prevX) > (maxX - minX) * 2.5)) {
+                                        path.moveTo(sx, sy)
+                                        started = true
+                                    } else {
+                                        path.lineTo(sx, sy)
+                                    }
+                                    prevX = x
+                                }
+                            }
                             GraphPlotType.POLAR -> {
                                 val samples = 600
                                 val maxT = 6.0 * PI
@@ -241,17 +278,36 @@ fun GraphScreen(vm: MainViewModel) {
 
                     // Trace crosshair
                     if (traceMode && traceX != null) {
-                        val tx = traceX!!
-                        val sx = (w / 2.0 + (tx - centerX) * scale).toFloat()
-                        drawLine(axisColor.copy(alpha = 0.5f), Offset(sx, 0f), Offset(sx, h), strokeWidth = 2f)
-                        equations.filter { it.visible && it.type == GraphPlotType.CARTESIAN && it.expr.isNotBlank() }.forEach { eq ->
-                            val ty = runCatching {
-                                vm.engine.evalDouble(eq.expr, sliderVars + ("x" to tx), AngleUnit.RAD)
-                            }.getOrDefault(Double.NaN)
-                            if (ty.isFinite()) {
-                                val sy = (h / 2.0 - (ty - centerY) * scale).toFloat()
-                                drawCircle(Color(eq.colorHex), radius = 9f, center = Offset(sx, sy))
-                                drawCircle(Color.White, radius = 4f, center = Offset(sx, sy))
+                        val cartesianXEqs = equations.filter { it.visible && it.type == GraphPlotType.CARTESIAN && it.expr.isNotBlank() }
+                        val cartesianYEqs = equations.filter { it.visible && it.type == GraphPlotType.CARTESIAN_Y && it.expr.isNotBlank() }
+                        if (cartesianXEqs.isNotEmpty()) {
+                            val tx = traceX!!
+                            val sx = (w / 2.0 + (tx - centerX) * scale).toFloat()
+                            drawLine(axisColor.copy(alpha = 0.5f), Offset(sx, 0f), Offset(sx, h), strokeWidth = 2f)
+                            cartesianXEqs.forEach { eq ->
+                                val ty = runCatching {
+                                    vm.engine.evalDouble(eq.expr, sliderVars + ("x" to tx), AngleUnit.RAD)
+                                }.getOrDefault(Double.NaN)
+                                if (ty.isFinite()) {
+                                    val sy = (h / 2.0 - (ty - centerY) * scale).toFloat()
+                                    drawCircle(Color(eq.colorHex), radius = 9f, center = Offset(sx, sy))
+                                    drawCircle(Color.White, radius = 4f, center = Offset(sx, sy))
+                                }
+                            }
+                        }
+                        if (cartesianYEqs.isNotEmpty() && traceY != null) {
+                            val ty = traceY!!
+                            val sy = (h / 2.0 - (ty - centerY) * scale).toFloat()
+                            drawLine(axisColor.copy(alpha = 0.5f), Offset(0f, sy), Offset(w, sy), strokeWidth = 2f)
+                            cartesianYEqs.forEach { eq ->
+                                val tx = runCatching {
+                                    vm.engine.evalDouble(eq.expr, sliderVars + ("y" to ty), AngleUnit.RAD)
+                                }.getOrDefault(Double.NaN)
+                                if (tx.isFinite()) {
+                                    val sx = (w / 2.0 + (tx - centerX) * scale).toFloat()
+                                    drawCircle(Color(eq.colorHex), radius = 9f, center = Offset(sx, sy))
+                                    drawCircle(Color.White, radius = 4f, center = Offset(sx, sy))
+                                }
                             }
                         }
                     }
@@ -264,17 +320,32 @@ fun GraphScreen(vm: MainViewModel) {
                 ) {
                     PillBadge(if (traceMode) "Trace ON" else "Pan/Zoom", active = traceMode) {
                         traceMode = !traceMode
-                        if (!traceMode) traceX = null
+                        if (!traceMode) {
+                            traceX = null
+                            traceY = null
+                        }
                     }
                     PillBadge("Reset") { centerX = 0.0; centerY = 0.0; scale = 55.0 }
                 }
 
                 // Live trace coordinate readout
                 if (traceMode && traceX != null) {
-                    val tx = traceX!!
-                    val firstEq = equations.firstOrNull { it.visible && it.type == GraphPlotType.CARTESIAN && it.expr.isNotBlank() }
-                    val ty = firstEq?.let {
-                        runCatching { vm.engine.evalDouble(it.expr, sliderVars + ("x" to tx), AngleUnit.RAD) }.getOrNull()
+                    val firstXEq = equations.firstOrNull { it.visible && it.type == GraphPlotType.CARTESIAN && it.expr.isNotBlank() }
+                    val firstYEq = equations.firstOrNull { it.visible && it.type == GraphPlotType.CARTESIAN_Y && it.expr.isNotBlank() }
+                    val lines = buildList {
+                        if (firstXEq != null) {
+                            val tx = traceX!!
+                            val ty = runCatching { vm.engine.evalDouble(firstXEq.expr, sliderVars + ("x" to tx), AngleUnit.RAD) }.getOrNull()
+                            add("x = ${formatTick(tx, grouping)}" + (if (ty != null && ty.isFinite()) "   y = ${formatTick(ty, grouping)}" else ""))
+                        }
+                        if (firstYEq != null && traceY != null) {
+                            val ty = traceY!!
+                            val tx = runCatching { vm.engine.evalDouble(firstYEq.expr, sliderVars + ("y" to ty), AngleUnit.RAD) }.getOrNull()
+                            add("y = ${formatTick(ty, grouping)}" + (if (tx != null && tx.isFinite()) "   x = ${formatTick(tx, grouping)}" else ""))
+                        }
+                        if (isEmpty()) {
+                            add("x = ${formatTick(traceX!!, grouping)}" + (if (traceY != null) "   y = ${formatTick(traceY!!, grouping)}" else ""))
+                        }
                     }
                     Surface(
                         shape = RoundedCornerShape(12.dp),
@@ -282,7 +353,7 @@ fun GraphScreen(vm: MainViewModel) {
                         modifier = Modifier.align(Alignment.BottomStart).padding(10.dp)
                     ) {
                         Text(
-                            text = "x = ${formatTick(tx, grouping)}" + (if (ty != null && ty.isFinite()) "   y = ${formatTick(ty, grouping)}" else ""),
+                            text = lines.joinToString("\n"),
                             style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
                             color = cs.primary,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
@@ -300,6 +371,7 @@ fun GraphScreen(vm: MainViewModel) {
             listOf(
                 "Wave" to { vm.addEquation("sin(x)*exp(-0.1*abs(x))", GraphPlotType.CARTESIAN) },
                 "Cubic" to { vm.addEquation("x^3 - 3*x", GraphPlotType.CARTESIAN) },
+                "Side Parabola" to { vm.addEquation("0.2*y^2 - 2", GraphPlotType.CARTESIAN_Y) },
                 "Rose Polar" to { vm.addEquation("3*cos(5*t)", GraphPlotType.POLAR) },
                 "Spiral" to { vm.addEquation("0.4*t", GraphPlotType.POLAR) },
                 "Bell Curve" to { vm.addEquation("4*normpdf(x, 0, 1)", GraphPlotType.CARTESIAN) }
@@ -321,10 +393,17 @@ fun GraphScreen(vm: MainViewModel) {
                                 .clickable { vm.updateEquation(eq.id) { it.copy(visible = !it.visible) } }
                         )
                         Column(modifier = Modifier.weight(1f)) {
+                            val hint = when (eq.type) {
+                                GraphPlotType.CARTESIAN -> "e.g. a*sin(b*x)"
+                                GraphPlotType.CARTESIAN_Y -> "e.g. 0.2*y^2 - 2"
+                                GraphPlotType.POLAR -> "e.g. 2+cos(4*t)"
+                                GraphPlotType.PARAMETRIC -> "e.g. 3*cos(2*t)"
+                            }
                             OutlinedTextField(
                                 value = eq.expr,
                                 onValueChange = { txt -> vm.updateEquation(eq.id) { it.copy(expr = txt) } },
                                 label = { Text(eq.type.label) },
+                                placeholder = { Text(hint, fontFamily = FontFamily.Monospace, fontSize = 13.sp) },
                                 textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Monospace, fontSize = 14.sp),
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
@@ -345,15 +424,22 @@ fun GraphScreen(vm: MainViewModel) {
                         }
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilledTonalButton(onClick = { vm.addEquation("", GraphPlotType.CARTESIAN) }, modifier = Modifier.weight(1f)) {
-                        Text("+ y=f(x)")
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilledTonalButton(onClick = { vm.addEquation("", GraphPlotType.CARTESIAN) }, modifier = Modifier.weight(1f)) {
+                            Text("+ y=f(x)")
+                        }
+                        FilledTonalButton(onClick = { vm.addEquation("", GraphPlotType.CARTESIAN_Y) }, modifier = Modifier.weight(1f)) {
+                            Text("+ x=f(y)")
+                        }
                     }
-                    FilledTonalButton(onClick = { vm.addEquation("2+cos(4*t)", GraphPlotType.POLAR) }, modifier = Modifier.weight(1f)) {
-                        Text("+ Polar")
-                    }
-                    FilledTonalButton(onClick = { vm.addEquation("3*cos(2*t)", GraphPlotType.PARAMETRIC) }, modifier = Modifier.weight(1f)) {
-                        Text("+ Param")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilledTonalButton(onClick = { vm.addEquation("2+cos(4*t)", GraphPlotType.POLAR) }, modifier = Modifier.weight(1f)) {
+                            Text("+ Polar")
+                        }
+                        FilledTonalButton(onClick = { vm.addEquation("3*cos(2*t)", GraphPlotType.PARAMETRIC) }, modifier = Modifier.weight(1f)) {
+                            Text("+ Param")
+                        }
                     }
                 }
             }
@@ -362,34 +448,101 @@ fun GraphScreen(vm: MainViewModel) {
         // --- Parameter Sliders ---
         SectionCard(title = "Live Parameter Sliders") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Use parameter names in any equation (e.g. a*cos(b*x)).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onSurfaceVariant,
+                        modifier = Modifier.weight(1f).padding(end = 8.dp)
+                    )
+                    TextButton(
+                        onClick = {
+                            vm.resetSliders()
+                            sliderError = null
+                        },
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                        modifier = Modifier.height(30.dp)
+                    ) {
+                        Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Reset", style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+                if (sliders.isEmpty()) {
+                    Text(
+                        "No parameters. Add one below or tap Reset for defaults (a, b).",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onSurfaceVariant.copy(alpha = 0.8f)
+                    )
+                }
                 sliders.forEach { sl ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            "${sl.name} = ${String.format(Locale.US, "%.2f", sl.value)}",
-                            style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace),
-                            modifier = Modifier.width(86.dp),
-                            color = cs.secondary
-                        )
-                        Slider(
-                            value = sl.value.toFloat(),
-                            onValueChange = { vm.updateSlider(sl.name, it.toDouble()) },
-                            valueRange = sl.min.toFloat()..sl.max.toFloat(),
-                            modifier = Modifier.weight(1f)
-                        )
+                    val tokenRegex = remember(sl.name) { Regex("\\b${Regex.escape(sl.name)}\\b(?!\\s*\\()") }
+                    val usedVisible = remember(sl.name, equations) {
+                        equations.any { eq ->
+                            eq.visible && (tokenRegex.containsMatchIn(eq.expr) || (eq.type == GraphPlotType.PARAMETRIC && tokenRegex.containsMatchIn(eq.exprY)))
+                        }
+                    }
+                    val usedHidden = remember(sl.name, equations, usedVisible) {
+                        !usedVisible && equations.any { eq ->
+                            !eq.visible && (tokenRegex.containsMatchIn(eq.expr) || (eq.type == GraphPlotType.PARAMETRIC && tokenRegex.containsMatchIn(eq.exprY)))
+                        }
+                    }
+                    Column {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "${sl.name} = ${String.format(Locale.US, "%.2f", sl.value)}",
+                                style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace),
+                                modifier = Modifier.width(82.dp),
+                                color = if (usedVisible) cs.secondary else cs.onSurfaceVariant
+                            )
+                            Slider(
+                                value = sl.value.toFloat().coerceIn(sl.min.toFloat(), sl.max.toFloat()),
+                                onValueChange = { vm.updateSlider(sl.name, it.toDouble()) },
+                                valueRange = sl.min.toFloat()..sl.max.toFloat(),
+                                modifier = Modifier.weight(1f)
+                            )
+                            IconButton(
+                                onClick = { vm.removeSlider(sl.name) },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(Icons.Rounded.Close, "Delete parameter ${sl.name}", tint = cs.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                            }
+                        }
+                        if (!usedVisible) {
+                            Text(
+                                text = if (usedHidden) "In a hidden equation — tap its color dot above to show."
+                                else "Not used in any visible equation (try e.g. ${sl.name}*x).",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = cs.onSurfaceVariant.copy(alpha = 0.75f),
+                                modifier = Modifier.padding(start = 2.dp, bottom = 2.dp)
+                            )
+                        }
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = newSliderName,
-                        onValueChange = { newSliderName = it.filter(Char::isLetter).take(3) },
+                        onValueChange = {
+                            newSliderName = it.filter(Char::isLetter).take(3)
+                            sliderError = null
+                        },
                         label = { Text("Add param (e.g. k)") },
+                        isError = sliderError != null,
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
                     Button(onClick = {
-                        vm.addSlider(newSliderName)
-                        newSliderName = ""
+                        val err = vm.addSlider(newSliderName)
+                        sliderError = err
+                        if (err == null) newSliderName = ""
                     }) { Text("Add") }
+                }
+                sliderError?.let {
+                    Text(it, style = MaterialTheme.typography.labelSmall, color = cs.error)
                 }
             }
         }

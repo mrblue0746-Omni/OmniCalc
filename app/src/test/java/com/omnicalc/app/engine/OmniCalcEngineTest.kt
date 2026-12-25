@@ -215,4 +215,13 @@ class OmniCalcEngineTest {
         assertEquals("XYZ", customInfo.code)
         assertTrue(CurrencyEngine.availableCurrencies(rates).size >= 38)
     }
+
+    @Test
+    fun graphCartesianYAndParameterEval() {
+        val xVal = engine.evalDouble("0.2*y^2 - 2", mapOf("y" to 5.0), AngleUnit.RAD)
+        assertEquals(3.0, xVal, 1e-9)
+
+        val paramVal = engine.evalDouble("a*cos(b*x)", mapOf("a" to 2.5, "b" to 0.0, "x" to 3.0), AngleUnit.RAD)
+        assertEquals(2.5, paramVal, 1e-9)
+    }
 }

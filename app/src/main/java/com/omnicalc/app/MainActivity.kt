@@ -14,9 +14,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.ShowChart
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
@@ -32,6 +35,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.omnicalc.app.data.AppMode
 import com.omnicalc.app.data.ThemePreset
 import com.omnicalc.app.ui.MainViewModel
+import com.omnicalc.app.ui.components.GuidesSheet
 import com.omnicalc.app.ui.components.HistorySheet
 import com.omnicalc.app.ui.components.LocalNotifier
 import com.omnicalc.app.ui.components.MemorySheet
@@ -118,40 +122,59 @@ private fun OmniCalcAppShell(vm: MainViewModel) {
     var showHistory by remember { mutableStateOf(false) }
     var showMemory by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
+    var showGuides by remember { mutableStateOf(false) }
 
     CompositionLocalProvider(LocalNotifier provides notify) {
         ModalNavigationDrawer(
             drawerState = drawerState,
             drawerContent = {
                 ModalDrawerSheet(drawerContainerColor = cs.surfaceContainerLow, modifier = Modifier.width(304.dp)) {
-                    Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Box(
-                                modifier = Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(cs.primaryContainer),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text("∞", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = cs.onPrimaryContainer)
-                            }
-                            Column {
-                                Text("OmniCalc", style = MaterialTheme.typography.headlineMedium)
-                                Text("Zero-limit math suite", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
+                    Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
+                        Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Box(
+                                    modifier = Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(cs.primaryContainer),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text("∞", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = cs.onPrimaryContainer)
+                                }
+                                Column {
+                                    Text("OmniCalc", style = MaterialTheme.typography.headlineMedium)
+                                    Text("Zero-limit math suite", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
+                                }
                             }
                         }
-                    }
-                    HorizontalDivider(color = cs.outlineVariant)
-                    Spacer(Modifier.height(6.dp))
-                    AppMode.entries.forEach { item ->
+                        HorizontalDivider(color = cs.outlineVariant)
+                        Spacer(Modifier.height(6.dp))
+                        AppMode.entries.forEach { item ->
+                            NavigationDrawerItem(
+                                icon = { Icon(modeIcon(item), item.title) },
+                                label = {
+                                    Column {
+                                        Text(item.title, fontWeight = FontWeight.Medium)
+                                        Text(item.subtitle, style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
+                                    }
+                                },
+                                selected = mode == item,
+                                onClick = {
+                                    vm.selectMode(item)
+                                    scope.launch { drawerState.close() }
+                                },
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)
+                            )
+                        }
+                        HorizontalDivider(color = cs.outlineVariant, modifier = Modifier.padding(vertical = 6.dp))
                         NavigationDrawerItem(
-                            icon = { Icon(modeIcon(item), item.title) },
+                            icon = { Icon(Icons.AutoMirrored.Rounded.MenuBook, "Guides") },
                             label = {
                                 Column {
-                                    Text(item.title, fontWeight = FontWeight.Medium)
-                                    Text(item.subtitle, style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
+                                    Text("Guides", fontWeight = FontWeight.Medium)
+                                    Text("How to use every screen", style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant)
                                 }
                             },
-                            selected = mode == item,
+                            selected = showGuides,
                             onClick = {
-                                vm.selectMode(item)
+                                showGuides = true
                                 scope.launch { drawerState.close() }
                             },
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp)
@@ -183,23 +206,27 @@ private fun OmniCalcAppShell(vm: MainViewModel) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 8.dp, vertical = 2.dp),
+                                .padding(horizontal = 6.dp, vertical = 2.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            IconButton(onClick = { scope.launch { drawerState.open() } }, modifier = Modifier.size(40.dp)) {
+                            IconButton(onClick = { scope.launch { drawerState.open() } }, modifier = Modifier.size(38.dp)) {
                                 Icon(Icons.Rounded.Menu, "Modes Menu", tint = cs.onSurface)
                             }
                             Column(modifier = Modifier.weight(1f).padding(start = 4.dp)) {
                                 Text(
                                     mode.title,
                                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = cs.onSurface
+                                    color = cs.onSurface,
+                                    maxLines = 1
                                 )
                             }
-                            IconButton(onClick = { showHistory = true }, modifier = Modifier.size(40.dp)) {
+                            IconButton(onClick = { showGuides = true }, modifier = Modifier.size(36.dp)) {
+                                Icon(Icons.AutoMirrored.Rounded.MenuBook, "Guides", tint = cs.onSurfaceVariant)
+                            }
+                            IconButton(onClick = { showHistory = true }, modifier = Modifier.size(36.dp)) {
                                 Icon(Icons.Rounded.History, "History", tint = cs.onSurfaceVariant)
                             }
-                            IconButton(onClick = { showMemory = true }, modifier = Modifier.size(40.dp)) {
+                            IconButton(onClick = { showMemory = true }, modifier = Modifier.size(36.dp)) {
                                 if (memory.isNotEmpty()) {
                                     BadgedBox(
                                         badge = {
@@ -214,7 +241,7 @@ private fun OmniCalcAppShell(vm: MainViewModel) {
                                     Icon(Icons.Rounded.Bookmarks, "Memory", tint = cs.onSurfaceVariant)
                                 }
                             }
-                            IconButton(onClick = { showSettings = true }, modifier = Modifier.size(40.dp)) {
+                            IconButton(onClick = { showSettings = true }, modifier = Modifier.size(36.dp)) {
                                 Icon(Icons.Rounded.Tune, "Settings", tint = cs.onSurfaceVariant)
                             }
                         }
@@ -309,6 +336,12 @@ private fun OmniCalcAppShell(vm: MainViewModel) {
                 onUpdate = { vm.updateSettings(it) },
                 onClearCurrencyCache = { vm.clearCurrencyCache(notify) },
                 onDismiss = { showSettings = false }
+            )
+        }
+        if (showGuides) {
+            GuidesSheet(
+                initialMode = mode,
+                onDismiss = { showGuides = false }
             )
         }
     }

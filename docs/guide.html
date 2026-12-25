@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guides — OmniCalc</title>
+  <meta name="description" content="Complete per-screen guide to OmniCalc for Android: what every button does and how to use Scientific, Graphing (y=f(x), x=f(y), polar, parametric), Programmer, Matrix, Stats, Units, Currency, Finance, Number Theory, and REPL Console.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <img src="./favicon.svg" alt="" width="30" height="30">
+        <span>OmniCalc</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="./#modes">Modes</a>
+        <a href="./guide.html" aria-current="page" style="color: var(--ink); font-weight: 600;">Guides</a>
+        <a href="./#install">Install &amp; Verify</a>
+        <a href="./privacy.html">Privacy</a>
+      </nav>
+      <div class="header-actions">
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme"></button>
+        <a class="btn btn-primary btn-sm" data-download-apk href="https://github.com/mrblue0746-Omni/OmniCalc/releases/download/v1.1.1/OmniCalc.apk">Download APK</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container guide-layout">
+    <aside class="guide-toc" aria-label="Guide contents">
+      <span class="guide-toc-title">Screens &amp; Guides</span>
+      <a href="#basics">Basics &amp; Settings</a>
+      <a href="#scientific">Scientific Calculator</a>
+      <a href="#graphing">Graphing</a>
+      <a href="#programmer">Programmer</a>
+      <a href="#matrix">Matrix &amp; Vectors</a>
+      <a href="#stats">Statistics</a>
+      <a href="#units">Units &amp; Constants</a>
+      <a href="#currency">Currency Converter</a>
+      <a href="#finance">Finance &amp; Dates</a>
+      <a href="#theory">Number Theory</a>
+      <a href="#console">REPL Console &amp; CAS</a>
+    </aside>
+
+    <div class="guide-content">
+      <div class="guide-hero">
+        <p class="section-eyebrow">User Guide</p>
+        <h1>How to use every screen in OmniCalc.</h1>
+        <p>A plain-language reference explaining what every control, badge, tab, and readout does across all 10 modes, plus tips and practical limits. Inside the app, tap the book icon in the top bar or open <strong>Guides</strong> in the menu drawer anytime.</p>
+      </div>
+
+      <!-- Basics -->
+      <section id="basics" class="guide-section">
+        <div class="guide-section-head">
+          <h2>Basics, Settings &amp; Global Controls</h2>
+          <p>Shared navigation, history, memory, formatting, and limits that apply across OmniCalc.</p>
+        </div>
+        <div>
+          <p class="guide-block-title">What&rsquo;s What</p>
+          <div class="guide-table">
+            <div class="guide-row"><strong>Menu (&equiv;) &amp; pill strip</strong><span>Open the full navigation drawer or tap any pill along the top bar to switch between all 10 modes.</span></div>
+            <div class="guide-row"><strong>Guides (book icon)</strong><span>Opens the in-app guide straight to the screen you are currently viewing.</span></div>
+            <div class="guide-row"><strong>History icon</strong><span>Browse past calculations, pin favorites, tap to reuse the expression or result, or delete entries.</span></div>
+            <div class="guide-row"><strong>Memory icon (badge)</strong><span>Stores named slots (<code>M1</code>, <code>M2</code>, &hellip;). The badge shows how many slots are saved.</span></div>
+            <div class="guide-row"><strong>Settings (sliders icon)</strong><span>Choose theme (Obsidian, AMOLED, Indigo, Dynamic, Light), working precision (10&ndash;5,000 digits), display digits, format mode, digit grouping, angle unit, haptics, auto-close parens, fraction preference, and Currency cache clear.</span></div>
+            <div class="guide-row"><strong>Digit grouping</strong><span>Defaults to Indian (<code>12,34,567</code>). Switching in Settings updates Calculator, Currency, Units, Programmer <code>DEC</code>, Finance, Number Theory, Stats, Matrix/Vector scalars, Graph ticks (1,000 to &lt;1e9), <code>polar()</code>, and REPL Console.</span></div>
+          </div>
+        </div>
+        <div>
+          <p class="guide-block-title">How to Use</p>
+          <ol class="guide-steps">
+            <li>Everything runs offline on your device except the optional Currency live-rate refresh (<code>open.er-api.com</code>).</li>
+            <li>History, memory, and settings persist automatically between sessions in private local storage.</li>
+            <li>Copy buttons trigger a brief snackbar confirmation along the bottom of the screen.</li>
+          </ol>
+        </div>
+        <div class="guide-note">
+          <strong>Intentionally ungrouped &amp; limits:</strong> <code>HEX</code>/<code>OCT</code>/<code>BIN</code> digits, matrix/vector grid entries, prime factorizations, editable input fields, and raw values sent between screens stay ungrouped. Safety bounds avoid Android OOM crashes: 5,000-digit working precision, 50,000-digit powers, <code>20,000!</code>, <code>35,000!!</code>, and Fibonacci/Lucas up to <code>&plusmn;100,000</code>.
+        </div>
+      </section>
+
+      <!-- Scientific -->
+      <section id="scientific" class="guide-section">
+        <div class="guide-section-head">
+          <h2>01. Scientific Calculator</h2>
+          <p>Default arbitrary-precision expression calculator with live preview, exact fractions, complex numbers, and memory.</p>
+        </div>
+        <div>
+          <p class="guide-block-title">What&rsquo;s What</p>
+          <div class="guide-table">
+            <div class="guide-row"><strong>Status pills</strong><span><code>DEG</code>/<code>RAD</code>/<code>GRAD</code> cycles angle units; <code>50d</code> opens Precision settings; <code>FRAC</code>/<code>AUTO</code> toggles fraction preference; <code>M:#</code> opens Memory.</span></div>
+            <div class="guide-row"><strong>Undo / Redo &amp; Copy</strong><span>Step through expression edits or copy the latest result.</span></div>
+            <div class="guide-row"><strong>Previous calc line</strong><span>Tap the faded summary line above the input box to reload that expression for editing.</span></div>
+            <div class="guide-row"><strong>Framed input &amp; preview</strong><span>Always visible with a blinking cursor. Live answers update as you type before pressing <code>=</code>.</span></div>
+            <div class="guide-row"><strong><code>= frac</code> &amp; <code>Inspect Xd</code></strong><span>Toggle exact fractional display when available, or open the Full Result Inspector (digit count, trailing zeros, primality check up to 2,000 digits).</span></div>
+            <div class="guide-row"><strong>Memory strip</strong><span><code>MC</code> clears all slots, <code>MR</code> recalls, <code>M+</code>/<code>M&minus;</code> adds/subtracts the current value, and <code>MS</code> stores a new slot.</span></div>
+            <div class="guide-row"><strong>Expandable Sci drawer</strong><span>Toggle the chevron to reveal advanced keys. Use <code>2nd</code> for inverse/alternate functions (<code>e&#x02E3;</code>, <code>10&#x02E3;</code>, <code>2&#x02E3;</code>, <code>&radic;</code>/<code>&#x221B;</code>, <code>x&sup3;</code>, <code>nPr</code>, <code>&Gamma;</code>, <code>&tau;</code>, <code>&phi;</code>) and <code>hyp</code> for hyperbolic trig (combine with <code>2nd</code> for <code>asinh</code>/<code>acosh</code>/<code>atanh</code>).</span></div>
+            <div class="guide-row"><strong><code>AC</code> &amp; <code>&#9003;</code></strong><span><code>AC</code> clears all. <code>&#9003;</code> removes one character or a whole function token like <code>sin(</code>.</span></div>
+          </div>
+        </div>
+        <div>
+          <p class="guide-block-title">How to Use</p>
+          <ol class="guide-steps">
+            <li>Implicit multiplication works naturally: <code>3(4+5)</code> = 27 and <code>(2)(3)</code> = 6.</li>
+            <li>Inline percentages evaluate contextually (<code>100 + 15%</code> = 115, <code>200 * 15%</code> = 30), while <code>10 % 3</code> computes modulo (remainder <code>1</code>).</li>
+            <li>Press <code>=</code> to save to History and chain the next operation directly onto the result.</li>
+          </ol>
+        </div>
+        <div>
+          <p class="guide-block-title">Examples</p>
+          <div class="guide-examples">
+            <span class="guide-ex-chip">1/3 + 1/6</span>
+            <span class="guide-ex-chip">sqrt(-16)</span>
+            <span class="guide-ex-chip">e^(i*pi) + 1</span>
+            <span class="guide-ex-chip">500!</span>
+            <span class="guide-ex-chip">nCr(52, 5)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Graphing -->
+      <section id="graphing" class="guide-section">
+        <div class="guide-section-head">
+          <h2>02. Graphing Calculator</h2>
+          <p>Interactive multi-curve plotter for <code>y = f(x)</code>, <code>x = f(y)</code>, Polar, and Parametric equations with live sliders.</p>
+        </div>
+        <div>
+          <p class="guide-block-title">What&rsquo;s What</p>
+          <div class="guide-table">
+            <div class="guide-row"><strong>Pan/Zoom vs Trace ON</strong><span>In <strong>Pan/Zoom</strong>, drag to pan and pinch to zoom. Switch to <strong>Trace ON</strong> and drag to move crosshairs and inspect live coordinates. <strong>Reset</strong> re-centers the canvas.</span></div>
+            <div class="guide-row"><strong>Intercept dots</strong><span>Automatically marks x-intercepts on <code>y = f(x)</code> and y-intercepts on <code>x = f(y)</code>.</span></div>
+            <div class="guide-row"><strong>Quick Presets</strong><span>One-tap curves: Wave, Cubic, Side Parabola (<code>x = f(y)</code>), Rose Polar, Spiral, and Bell Curve.</span></div>
+            <div class="guide-row"><strong>Color dot &amp; &times; button</strong><span>Tap the colored dot to hide/show a curve without deleting it. Tap <code>&times;</code> to remove it.</span></div>
+            <div class="guide-row"><strong>Add Equation (2&times;2 grid)</strong><span><code>+ y=f(x)</code> plots height from <code>x</code>; <code>+ x=f(y)</code> plots horizontal position from <code>y</code>; <code>+ Polar</code> plots <code>r = f(&theta;)</code> using <code>t</code> or <code>theta</code>; <code>+ Param</code> plots <code>(x(t), y(t))</code>.</span></div>
+            <div class="guide-row"><strong>Live Parameter Sliders</strong><span>Reference slider names (default <code>a</code>, <code>b</code>, or custom names like <code>h</code>, <code>k</code>, <code>m</code>) inside equations such as <code>a*cos(b*x)</code> to animate curves as you drag.</span></div>
+            <div class="guide-row"><strong>Slider &times; &amp; Reset</strong><span>Delete any slider with <code>&times;</code>, or tap <strong>Reset</strong> to restore the default <code>a</code> and <code>b</code> sliders.</span></div>
+          </div>
+        </div>
+        <div>
+          <p class="guide-block-title">How to Use</p>
+          <ol class="guide-steps">
+            <li>To draw a vertical wave, put <code>sin(y)</code> inside an <strong><code>x = f(y)</code></strong> row (putting <code>y</code> inside a <code>y = f(x)</code> row won&rsquo;t plot anything).</li>
+            <li>To shift a curve left/right or up/down, add sliders named <code>h</code> and <code>k</code> and write <code>sin(x - h) + k</code>.</li>
+            <li>If a slider isn&rsquo;t referenced in any visible equation (or is only in a hidden one), a helper caption appears directly underneath it.</li>
+          </ol>
+        </div>
+        <div>
+          <p class="guide-block-title">Examples</p>
+          <div class="guide-examples">
+            <span class="guide-ex-chip">a*cos(b*x)</span>
+            <span class="guide-ex-chip">0.2*y^2 - 2</span>
+            <span class="guide-ex-chip">3*cos(5*t)</span>
+            <span class="guide-ex-chip">sin(x - h) + k</span>
+          </div>
+        </div>
+        <div class="guide-note">
+          <strong>Why <code>x</code> and <code>y</code> sliders are blocked:</strong> Reserved names (<code>x</code>, <code>y</code>, <code>t</code>, <code>theta</code>, <code>pi</code>, <code>tau</code>, <code>e</code>, <code>phi</code>, <code>i</code>, <code>ans</code>) are either coordinate sweep variables or built-in constants. Allowing them as sliders would conflict with the graph axes.
+        </div>
+      </section>
+
+      <!-- Programmer -->
+      <section id="programmer" class="guide-section">
+        <div class="guide-section-head">
+          <h2>03. Programmer Calculator</h2>
+          <p>Pinned multi-base integer workbench with fixed bit widths, unlimited precision, bitwise ops, and an interactive Bit Grid.</p>
+        </div>
+        <div>
+          <p class="guide-block-title">What&rsquo;s What</p>
+          <div class="guide-table">
+            <div class="guide-row"><strong>SIGNED / UNSIGNED</strong><span>Toggle two&rsquo;s-complement signed vs unsigned interpretation.</span></div>
+            <div class="guide-row"><strong>Bit width pills</strong><span>Clamp to <code>BYTE</code> (8) through 256-bit, or choose <code>&infin;</code> for arbitrary BigInteger width.</span></div>
+            <div class="guide-row"><strong>HEX / DEC / OCT / BIN rows</strong><span>Tap any row to select that input base (invalid keys dim automatically). <code>DEC</code> follows your Digit grouping setting.</span></div>
+            <div class="guide-row"><strong>Row Copy icons</strong><span>Copies that base&rsquo;s raw value with spaces and grouping commas stripped automatically.</span></div>
+            <div class="guide-row"><strong>Analytics badges</strong><span>Live <code>POP</code> (set bits), <code>CLZ</code> (leading zeros), <code>CTZ</code> (trailing zeros), and <code>BITS</code> (minimum bit length).</span></div>
+            <div class="guide-row"><strong>Keypad | Bit Grid</strong><span>Use <strong>Keypad</strong> for hex/arithmetic and <code>AND</code>, <code>OR</code>, <code>XOR</code>, <code>NAND</code>, <code>NOR</code>, <code>&lt;&lt;</code>, <code>&gt;&gt;</code>, <code>NOT</code>, <code>ROL</code>, <code>ROR</code>, <code>BSWAP</code>. Switch to <strong>Bit Grid</strong> to tap individual bits to flip 0/1.</span></div>
+          </div>
+        </div>
+        <div>
+          <p class="guide-block-title">Examples</p>
+          <div class="guide-examples">
+            <span class="guide-ex-chip">CAFEBABE (HEX)</span>
+            <span class="guide-ex-chip">FF XOR 0F</span>
+            <span class="guide-ex-chip">1 &lt;&lt; 16</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Matrix -->
+      <section id="matrix" class="guide-section">
+        <div class="guide-section-head">
+          <h2>04. Matrix &amp; Vector Lab</h2>
+          <p>Arbitrary M&times;N matrices (no 3&times;3 limit), linear systems, 2&times;2 eigenvalues, and N-dimensional vectors.</p>
+        </div>
+        <div>
+          <p class="guide-block-title">What&rsquo;s What</p>
+          <div class="guide-table">
+            <div class="guide-row"><strong>Tabs</strong><span>Switch between <strong>Arbitrary Matrices</strong> and <strong>Vectors (2D&ndash;ND)</strong>.</span></div>
+            <div class="guide-row"><strong>Matrix A &amp; B / RHS b</strong><span>One row per line, values separated by spaces or commas.</span></div>
+            <div class="guide-row"><strong>Demo pills</strong><span>Load <code>2&times;2 Demo</code>, <code>3&times;3 System</code>, <code>4&times;4 Identity</code>, or tap <code>Expand +1&times;1</code> to grow Matrix A.</span></div>
+            <div class="guide-row"><strong>Operations grid</strong><span>Tap any button above the Output box: <code>det(A)</code>, <code>A&#8315;&sup1;</code>, <code>RREF(A)</code>, <code>Rank(A)</code>, <code>A&#x1D40;</code>, <code>Trace</code>, <code>A&sup2;</code>, <code>A&sup3;</code>, <code>Solve Ax=b</code>, <code>Eigen (2&times;2)</code>, <code>A + B</code>, <code>A &minus; B</code>, <code>A &times; B</code>.</span></div>
+            <div class="guide-row"><strong>Vector Lab</strong><span>Computes dot product <code>A &middot; B</code>, magnitudes <code>|A|</code>, <code>|B|</code>, angle in your active angle unit, and 3D cross product <code>A &times; B</code>.</span></div>
+          </div>
+        </div>
+        <div class="guide-note">
+          <strong>Formatting note:</strong> Scalar outputs (<code>det</code>, <code>Trace</code>, <code>Solve Ax=b</code>, <code>A &middot; B</code>, <code>|A|</code>, <code>|B|</code>) follow your Digit grouping setting. Matrix grids and <code>[x, y, z]</code> remain ungrouped so commas only separate elements.
+        </div>
+      </section>
+
+      <!-- Stats -->
+      <section id="stats" class="guide-section">
+        <div class="guide-section-head">
+          <h2>05. Statistics &amp; Distributions</h2>
+          <p>Descriptive statistics, curve fitting with scatter plots, and probability distributions.</p>
+        </div>
+        <div>
+          <p class="guide-block-title">What&rsquo;s What</p>
+          <div class="guide-table">
+            <div class="guide-row"><strong>Describe tab</strong><span>Paste unlimited values (commas, spaces, or newlines) and tap <strong>Analyze Dataset</strong> for mean, median, mode, sum, sample/pop std dev &amp; variance, min/max, range, Q1/Q3/IQR, geo/harmonic mean, skewness, and excess kurtosis.</span></div>
+            <div class="guide-row"><strong>Regression tab</strong><span>Enter one <code>x, y</code> pair per line, pick <code>Linear</code>, <code>Quad</code>, <code>Exp</code>, or <code>Log</code>, and tap <strong>Fit Model</strong> for the equation, <code>R&sup2;</code>, and scatter + trendline chart.</span></div>
+            <div class="guide-row"><strong>Distributions tab</strong><span>Normal (<code>x, &mu;, &sigma;</code>), Binomial (<code>k, n, p</code>), and Poisson (<code>k, &lambda;</code>) PDF/PMF, CDF, and upper-tail calculators.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Units -->
+      <section id="units" class="guide-section">
+        <div class="guide-section-head">
+          <h2>06. Unit Converter &amp; Constants</h2>
+          <p>Convert every unit in a category simultaneously, or search 28 physical and mathematical constants.</p>
+        </div>
+        <div>
+          <p class="guide-block-title">What&rsquo;s What</p>
+          <div class="guide-table">
+            <div class="guide-row"><strong>Units (14) | Constants (28)</strong><span>Switch between live unit conversion and the searchable constants reference.</span></div>
+            <div class="guide-row"><strong>14 Categories</strong><span>Length, Mass, Temperature, Area, Volume, Time, Speed, Data Storage, Energy, Power, Pressure, Angle, Force, and Frequency.</span></div>
+            <div class="guide-row"><strong>All Conversions list</strong><span>Shows every target unit at once using exact ratios (plus affine &deg;C/&deg;F/K formulas). Tap any row to copy; respects Digit grouping.</span></div>
+            <div class="guide-row"><strong>Constants search</strong><span>Search by name/symbol (e.g. Planck, speed, electron) and tap to insert into Scientific Calculator.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Currency -->
+      <section id="currency" class="guide-section">
+        <div class="guide-section-head">
+          <h2>07. Currency Converter</h2>
+          <p>Live and offline BigDecimal FX conversion across 160+ currencies with zero API keys, ads, or trackers.</p>
+        </div>
+        <div>
+          <p class="guide-block-title">What&rsquo;s What</p>
+          <div class="guide-table">
+            <div class="guide-row"><strong>Status badge &amp; Refresh</strong><span>Indicates <code>Live</code>, <code>Cached</code>, or <code>Offline ref</code> rates. Tap Refresh to pull the latest free <code>open.er-api.com</code> feed.</span></div>
+            <div class="guide-row"><strong>From / To cards</strong><span>Defaults to <code>USD &rarr; INR</code>. Tap either selector to search 160+ currencies (38 curated with flags, symbols, and proper decimals: 0 for JPY/KRW, 2 for INR/USD, 3 for KWD/BHD/OMR).</span></div>
+            <div class="guide-row"><strong>Swap button</strong><span>Animated center button that flips From and To currencies.</span></div>
+            <div class="guide-row"><strong>Keypad &amp; quick chips</strong><span>Toggle an embedded numeric pad for entry; quick chips switch automatically between <code>1L</code> (Indian grouping) and <code>100K</code> (Western).</span></div>
+            <div class="guide-row"><strong>Compare watchlist</strong><span>See your amount converted across popular currencies at once; tap any row to inspect or copy.</span></div>
+          </div>
+        </div>
+        <div class="guide-note">
+          <strong>Offline &amp; cache:</strong> Works offline immediately with the built-in Dec 25, 2026 reference snapshot. Clear saved live rates anytime via <strong>Settings &rarr; Currency Rates &rarr; Clear Cache</strong>.
+        </div>
+      </section>
+
+      <!-- Finance -->
+      <section id="finance" class="guide-section">
+        <div class="guide-section-head">
+          <h2>08. Finance &amp; Date Tools</h2>
+          <p>Compound interest/SIP, loan amortization, tip splitting, CAGR, date spans, and Unix epoch conversion.</p>
+        </div>
+        <div>
+          <p class="guide-block-title">What&rsquo;s What</p>
+          <div class="guide-table">
+            <div class="guide-row"><strong>Compound tab</strong><span>Initial principal, monthly contribution, annual rate %, and years &rarr; Future Value, Total Contributed, Interest Earned, and a visual Principal vs Interest bar.</span></div>
+            <div class="guide-row"><strong>Loan tab</strong><span>Monthly payment, total interest, total repaid, and the first 12 months of principal/interest/balance amortization.</span></div>
+            <div class="guide-row"><strong>Tip/CAGR tab</strong><span>Bill/tip/split-people calculator plus Total Change % and CAGR.</span></div>
+            <div class="guide-row"><strong>Dates tab</strong><span>Enter <code>YYYY-MM-DD</code> dates for exact calendar span, total days, weekdays, hours, and weeks; convert Unix epoch seconds to UTC ISO timestamp.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Number Theory -->
+      <section id="theory" class="guide-section">
+        <div class="guide-section-head">
+          <h2>09. Number Theory Lab</h2>
+          <p>Unlimited-size BigInteger primality, factorization, modular arithmetic, sequences, and base 2&ndash;62 conversion.</p>
+        </div>
+        <div>
+          <p class="guide-block-title">What&rsquo;s What</p>
+          <div class="guide-table">
+            <div class="guide-row"><strong>Prime &amp; Divisor Analyzer</strong><span>Enter any integer (up to 120 digits for full analysis) for <code>PRIME</code>/<code>COMPOSITE</code> badge, digit/bit counts, divisor count, factorization, previous/next prime, and Euler <code>&phi;(n)</code>.</span></div>
+            <div class="guide-row"><strong>Modular &amp; Extended GCD</strong><span><code>GCD</code>, <code>LCM</code>, B&eacute;zout coefficients, <code>a^b mod m</code>, and modular inverse <code>a&#8315;&sup1; mod m</code>.</span></div>
+            <div class="guide-row"><strong>Sequences</strong><span>Exact BigInteger Fibonacci <code>F(n)</code>, Lucas <code>L(n)</code>, and Catalan <code>C(n)</code> (titles show ungrouped digit length).</span></div>
+            <div class="guide-row"><strong>Universal Base-N (2&ndash;62)</strong><span>Convert huge integers between any two bases from 2 up to 62.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Console -->
+      <section id="console" class="guide-section">
+        <div class="guide-section-head">
+          <h2>10. REPL Console &amp; CAS</h2>
+          <p>Notebook evaluator supporting symbolic differentiation, numeric calculus, solvers, and custom functions.</p>
+        </div>
+        <div>
+          <p class="guide-block-title">What&rsquo;s What</p>
+          <div class="guide-table">
+            <div class="guide-row"><strong>Quick command chips</strong><span>Tap any chip above the notebook to load examples (<code>500!</code>, <code>sderiv</code>, <code>integrate</code>, <code>solve</code>, <code>polyroots</code>, <code>f(x)=&hellip;</code>, <code>factor</code>, <code>sum</code>, <code>tobase</code>).</span></div>
+            <div class="guide-row"><strong>Notebook entries</strong><span>Tap any input line (<code>&gt; &hellip;</code>) to reload it for editing, or tap Copy.</span></div>
+            <div class="guide-row"><strong>Inspect Full pill</strong><span>Shown when output exceeds 260 characters so you can view huge exact values comfortably.</span></div>
+            <div class="guide-row"><strong>Clear button</strong><span>Clears the console notebook view while preserving saved History.</span></div>
+          </div>
+        </div>
+        <div>
+          <p class="guide-block-title">Examples</p>
+          <div class="guide-examples">
+            <span class="guide-ex-chip">sderiv(x^4 + sin(x)*cos(x), x)</span>
+            <span class="guide-ex-chip">integrate(x^2, x, 0, 3)</span>
+            <span class="guide-ex-chip">solve(x^3 - 6*x^2 + 11*x - 6, 0.5, 1.5)</span>
+            <span class="guide-ex-chip">polyroots(1, 0, 1)</span>
+            <span class="guide-ex-chip">factor(2^64 - 1)</span>
+            <span class="guide-ex-chip">sum(1/k^2, k, 1, 100)</span>
+          </div>
+        </div>
+        <div class="guide-note">
+          <strong>CAS scope:</strong> Symbolic calculus covers differentiation and algebraic simplification. Use <code>integrate(expr, var, a, b)</code> for numeric definite integrals.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; 2026 mrblue0746-Omni &middot; OmniCalc &middot; MIT License</span>
+      <div class="footer-links">
+        <a href="./">Home</a>
+        <a href="https://github.com/mrblue0746-Omni/OmniCalc" target="_blank" rel="noopener">GitHub</a>
+        <a href="./privacy.html">Privacy Policy</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

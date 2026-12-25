@@ -72,21 +72,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val redoStack = ArrayDeque<Pair<String, Int>>()
 
     // --- Graph state ---
+    private val defaultSliders = listOf(
+        GraphSlider("a", 1.5, -5.0, 5.0),
+        GraphSlider("b", 2.0, -5.0, 5.0)
+    )
+    private val reservedGraphVars = setOf("x", "y", "t", "theta", "pi", "tau", "e", "phi", "i", "ans")
+
     private val _equations = MutableStateFlow(
         listOf(
             GraphEquation(1L, "sin(x)", "", 0xFF38BDF8, true, GraphPlotType.CARTESIAN),
             GraphEquation(2L, "0.2*x^2 - 2", "", 0xFFA78BFA, true, GraphPlotType.CARTESIAN),
-            GraphEquation(3L, "a*cos(b*x)", "", 0xFF34D399, false, GraphPlotType.CARTESIAN)
+            GraphEquation(3L, "a*cos(b*x)", "", 0xFF34D399, true, GraphPlotType.CARTESIAN)
         )
     )
     val equations: StateFlow<List<GraphEquation>> = _equations.asStateFlow()
 
-    private val _sliders = MutableStateFlow(
-        listOf(
-            GraphSlider("a", 1.5, -5.0, 5.0),
-            GraphSlider("b", 2.0, -5.0, 5.0)
-        )
-    )
+    private val _sliders = MutableStateFlow(defaultSliders)
     val sliders: StateFlow<List<GraphSlider>> = _sliders.asStateFlow()
 
     // --- Programmer state ---
@@ -381,10 +382,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _sliders.update { list -> list.map { if (it.name == name) it.copy(value = value) else it } }
     }
 
-    fun addSlider(name: String) {
+    fun addSlider(name: String): String? {
         val clean = name.trim().take(4)
-        if (clean.isEmpty() || _sliders.value.any { it.name == clean }) return
+        if (clean.isEmpty()) return "Enter a parameter name"
+        if (clean.lowercase() in reservedGraphVars) return "'$clean' is reserved (use e.g. k, m, c)"
+        if (_sliders.value.any { it.name == clean }) return "'$clean' already exists"
         _sliders.update { it + GraphSlider(clean, 1.0, -10.0, 10.0) }
+        return null
+    }
+
+    fun removeSlider(name: String) {
+        _sliders.update { it.filterNot { sl -> sl.name == name } }
+    }
+
+    fun resetSliders() {
+        _sliders.value = defaultSliders
     }
 
     // --- Programmer ---

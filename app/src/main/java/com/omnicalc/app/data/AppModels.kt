@@ -70,6 +70,7 @@ data class MemorySlot(
 
 enum class GraphPlotType(val label: String) {
     CARTESIAN("y = f(x)"),
+    CARTESIAN_Y("x = f(y)"),
     POLAR("r = f(θ)"),
     PARAMETRIC("x(t), y(t)")
 }
