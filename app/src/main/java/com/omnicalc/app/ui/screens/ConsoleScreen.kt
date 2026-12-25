@@ -11,10 +11,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Send
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -29,6 +25,9 @@ import androidx.compose.ui.unit.sp
 import com.omnicalc.app.ui.MainViewModel
 import com.omnicalc.app.ui.components.PillBadge
 import com.omnicalc.app.ui.components.ResultInspectorSheet
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Send
+import com.omnicalc.app.ui.theme.OmniIcons
 
 @Composable
 fun ConsoleScreen(vm: MainViewModel) {
@@ -74,7 +73,7 @@ fun ConsoleScreen(vm: MainViewModel) {
                 color = cs.onSurface
             )
             TextButton(onClick = { vm.clearConsole() }) {
-                Icon(Icons.Rounded.DeleteSweep, null, Modifier.size(18.dp))
+                Icon(OmniIcons.DeleteSweep, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
                 Text("Clear")
             }
@@ -116,7 +115,7 @@ fun ConsoleScreen(vm: MainViewModel) {
                                 modifier = Modifier.weight(1f).clickable { input = entry.input }
                             )
                             IconButton(onClick = { clipboard.setText(AnnotatedString(entry.output)) }, modifier = Modifier.size(28.dp)) {
-                                Icon(Icons.Rounded.ContentCopy, "Copy", Modifier.size(15.dp), tint = cs.onSurfaceVariant)
+                                Icon(OmniIcons.ContentCopy, "Copy", Modifier.size(15.dp), tint = cs.onSurfaceVariant)
                             }
                         }
                         Spacer(Modifier.height(4.dp))

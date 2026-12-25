@@ -5,12 +5,12 @@
   const REPO = "mrblue0746-Omni/OmniCalc";
   const RELEASE_API = `https://api.github.com/repos/${REPO}/releases/latest`;
   const FALLBACK_RELEASE = {
-    version: "v1.1.1",
-    sizeBytes: 1468193,
+    version: "v1.1.2",
+    sizeBytes: 1484577,
     date: "Dec 25, 2026",
-    url: `https://github.com/${REPO}/releases/download/v1.1.1/OmniCalc.apk`,
-    pageUrl: `https://github.com/${REPO}/releases/tag/v1.1.1`,
-    sha256: "65606200703a8e6effebf31792366268f147d3136e4582b30f5856f9f3958540"
+    url: `https://github.com/${REPO}/releases/download/v1.1.2/OmniCalc.apk`,
+    pageUrl: `https://github.com/${REPO}/releases/tag/v1.1.2`,
+    sha256: "cbc4d3aca633a15e305b802ca74cec1c23f38fd627b624a4345724729ad1f33f"
   };
 
   /* ---------- Theme Toggle ---------- */

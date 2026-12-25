@@ -3,6 +3,7 @@ package com.omnicalc.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.Crossfade
@@ -18,10 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.automirrored.rounded.ShowChart
-import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -43,6 +40,9 @@ import com.omnicalc.app.ui.components.SettingsSheet
 import com.omnicalc.app.ui.screens.*
 import com.omnicalc.app.ui.theme.OmniCalcTheme
 import kotlinx.coroutines.launch
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Menu
+import com.omnicalc.app.ui.theme.OmniIcons
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -75,16 +75,16 @@ class MainActivity : ComponentActivity() {
 }
 
 private fun modeIcon(mode: AppMode): ImageVector = when (mode) {
-    AppMode.CALCULATOR -> Icons.Rounded.Calculate
-    AppMode.GRAPH -> Icons.AutoMirrored.Rounded.ShowChart
-    AppMode.PROGRAMMER -> Icons.Rounded.Memory
-    AppMode.MATRIX -> Icons.Rounded.GridOn
-    AppMode.STATS -> Icons.Rounded.BarChart
-    AppMode.CONVERTER -> Icons.Rounded.SwapHoriz
-    AppMode.CURRENCY -> Icons.Rounded.CurrencyExchange
-    AppMode.FINANCE -> Icons.Rounded.AccountBalance
-    AppMode.NUMBER_THEORY -> Icons.Rounded.Functions
-    AppMode.CONSOLE -> Icons.Rounded.Terminal
+    AppMode.CALCULATOR -> OmniIcons.Calculate
+    AppMode.GRAPH -> OmniIcons.ShowChart
+    AppMode.PROGRAMMER -> OmniIcons.Memory
+    AppMode.MATRIX -> OmniIcons.GridOn
+    AppMode.STATS -> OmniIcons.BarChart
+    AppMode.CONVERTER -> OmniIcons.SwapHoriz
+    AppMode.CURRENCY -> OmniIcons.CurrencyExchange
+    AppMode.FINANCE -> OmniIcons.AccountBalance
+    AppMode.NUMBER_THEORY -> OmniIcons.Functions
+    AppMode.CONSOLE -> OmniIcons.Terminal
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -95,11 +95,20 @@ private fun OmniCalcAppShell(vm: MainViewModel) {
     val settings by vm.settings.collectAsState()
     val history by vm.history.collectAsState()
     val memory by vm.memory.collectAsState()
+    val isComputing by vm.isComputing.collectAsState()
 
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val pillListState = rememberLazyListState()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+
+    BackHandler(enabled = drawerState.isOpen || mode != AppMode.CALCULATOR) {
+        if (drawerState.isOpen) {
+            scope.launch { drawerState.close() }
+        } else {
+            vm.selectMode(AppMode.CALCULATOR)
+        }
+    }
 
     val notify: (String) -> Unit = remember(snackbarHostState, scope) {
         { message ->
@@ -165,7 +174,7 @@ private fun OmniCalcAppShell(vm: MainViewModel) {
                         }
                         HorizontalDivider(color = cs.outlineVariant, modifier = Modifier.padding(vertical = 6.dp))
                         NavigationDrawerItem(
-                            icon = { Icon(Icons.AutoMirrored.Rounded.MenuBook, "Guides") },
+                            icon = { Icon(OmniIcons.MenuBook, "Guides") },
                             label = {
                                 Column {
                                     Text("Guides", fontWeight = FontWeight.Medium)
@@ -206,7 +215,7 @@ private fun OmniCalcAppShell(vm: MainViewModel) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 6.dp, vertical = 2.dp),
+                                .padding(horizontal = 6.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             IconButton(onClick = { scope.launch { drawerState.open() } }, modifier = Modifier.size(38.dp)) {
@@ -221,28 +230,38 @@ private fun OmniCalcAppShell(vm: MainViewModel) {
                                 )
                             }
                             IconButton(onClick = { showGuides = true }, modifier = Modifier.size(36.dp)) {
-                                Icon(Icons.AutoMirrored.Rounded.MenuBook, "Guides", tint = cs.onSurfaceVariant)
+                                Icon(OmniIcons.MenuBook, "Guides", tint = cs.onSurfaceVariant)
                             }
                             IconButton(onClick = { showHistory = true }, modifier = Modifier.size(36.dp)) {
-                                Icon(Icons.Rounded.History, "History", tint = cs.onSurfaceVariant)
+                                Icon(OmniIcons.History, "History", tint = cs.onSurfaceVariant)
                             }
-                            IconButton(onClick = { showMemory = true }, modifier = Modifier.size(36.dp)) {
+                            Box(contentAlignment = Alignment.Center) {
+                                IconButton(onClick = { showMemory = true }, modifier = Modifier.size(38.dp)) {
+                                    Icon(
+                                        OmniIcons.Bookmarks,
+                                        if (memory.isNotEmpty()) "Memory (${memory.size} saved)" else "Memory",
+                                        tint = if (memory.isNotEmpty()) cs.primary else cs.onSurfaceVariant
+                                    )
+                                }
                                 if (memory.isNotEmpty()) {
-                                    BadgedBox(
-                                        badge = {
-                                            Badge(containerColor = cs.primary, contentColor = cs.onPrimary) {
-                                                Text("${memory.size}")
-                                            }
-                                        }
+                                    Badge(
+                                        containerColor = cs.primary,
+                                        contentColor = cs.onPrimary,
+                                        modifier = Modifier
+                                            .align(Alignment.TopEnd)
+                                            .offset(x = (-1).dp, y = 2.dp)
                                     ) {
-                                        Icon(Icons.Rounded.Bookmarks, "Memory", tint = cs.primary)
+                                        Text(
+                                            if (memory.size > 99) "99+" else "${memory.size}",
+                                            maxLines = 1,
+                                            softWrap = false,
+                                            fontSize = 10.sp
+                                        )
                                     }
-                                } else {
-                                    Icon(Icons.Rounded.Bookmarks, "Memory", tint = cs.onSurfaceVariant)
                                 }
                             }
                             IconButton(onClick = { showSettings = true }, modifier = Modifier.size(36.dp)) {
-                                Icon(Icons.Rounded.Tune, "Settings", tint = cs.onSurfaceVariant)
+                                Icon(OmniIcons.Tune, "Settings", tint = cs.onSurfaceVariant)
                             }
                         }
 
@@ -293,8 +312,7 @@ private fun OmniCalcAppShell(vm: MainViewModel) {
                         when (active) {
                             AppMode.CALCULATOR -> CalculatorScreen(
                                 vm = vm,
-                                onOpenSettings = { showSettings = true },
-                                onOpenMemory = { showMemory = true }
+                                onOpenSettings = { showSettings = true }
                             )
                             AppMode.GRAPH -> GraphScreen(vm)
                             AppMode.PROGRAMMER -> ProgrammerScreen(vm)
@@ -306,6 +324,16 @@ private fun OmniCalcAppShell(vm: MainViewModel) {
                             AppMode.NUMBER_THEORY -> NumberTheoryScreen(vm)
                             AppMode.CONSOLE -> ConsoleScreen(vm)
                         }
+                    }
+                    if (isComputing) {
+                        LinearProgressIndicator(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(2.dp)
+                                .align(Alignment.TopCenter),
+                            color = cs.primary,
+                            trackColor = cs.surfaceContainer
+                        )
                     }
                 }
             }
@@ -325,7 +353,10 @@ private fun OmniCalcAppShell(vm: MainViewModel) {
             MemorySheet(
                 slots = memory,
                 onDismiss = { showMemory = false },
-                onStore = { vm.memoryStore(it); notify("Stored in $it") },
+                onStore = {
+                    val err = vm.memoryStore(it)
+                    notify(err ?: "Stored in $it")
+                },
                 onRecall = { vm.memoryRecall(it) },
                 onClear = { vm.memoryClear(); notify("Memory cleared") }
             )
@@ -341,6 +372,10 @@ private fun OmniCalcAppShell(vm: MainViewModel) {
         if (showGuides) {
             GuidesSheet(
                 initialMode = mode,
+                onTryExample = { targetMode, example ->
+                    showGuides = false
+                    vm.tryGuideExample(targetMode, example)
+                },
                 onDismiss = { showGuides = false }
             )
         }

@@ -30,24 +30,35 @@ object FinanceEngine {
         compoundsPerYear: Int = 12,
         monthlyContribution: Double = 0.0
     ): Pair<Double, Double> {
+        if (!principal.isFinite() || !annualRatePercent.isFinite() || !years.isFinite() || !monthlyContribution.isFinite()) {
+            throw CalculationException("Enter valid finite numbers")
+        }
+        if (principal < 0.0 || annualRatePercent < 0.0 || years < 0.0) {
+            throw CalculationException("Principal, rate, and years cannot be negative")
+        }
         val r = annualRatePercent / 100.0
         val n = compoundsPerYear.coerceAtLeast(1).toDouble()
         val factor = (1.0 + r / n).pow(n * years)
         val fvPrincipal = principal * factor
+        val months = years * 12.0
         val fvContrib = if (monthlyContribution != 0.0 && r != 0.0) {
-            val rm = r / 12.0
-            val months = years * 12.0
-            monthlyContribution * (((1.0 + rm).pow(months) - 1.0) / rm)
+            val rm = if (compoundsPerYear == 12) r / 12.0 else (1.0 + r / n).pow(n / 12.0) - 1.0
+            if (rm == 0.0) monthlyContribution * months
+            else monthlyContribution * (((1.0 + rm).pow(months) - 1.0) / rm)
         } else {
-            monthlyContribution * years * 12.0
+            monthlyContribution * months
         }
         val futureValue = fvPrincipal + fvContrib
-        val totalContributed = principal + monthlyContribution * years * 12.0
+        val totalContributed = principal + monthlyContribution * months
         return futureValue to (futureValue - totalContributed)
     }
 
     fun loanAmortization(principal: Double, annualRatePercent: Double, termMonths: Int): LoanSummary {
+        if (!principal.isFinite() || !annualRatePercent.isFinite()) {
+            throw CalculationException("Enter valid finite numbers")
+        }
         if (termMonths <= 0 || principal <= 0.0) throw CalculationException("Principal and term must be positive")
+        if (annualRatePercent < 0.0) throw CalculationException("APR cannot be negative")
         val r = (annualRatePercent / 100.0) / 12.0
         val payment = if (r == 0.0) {
             principal / termMonths

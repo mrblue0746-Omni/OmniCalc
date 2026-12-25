@@ -14,9 +14,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -40,6 +37,10 @@ import com.omnicalc.app.data.*
 import com.omnicalc.app.engine.*
 import com.omnicalc.app.ui.theme.LocalOmniColors
 import java.math.BigInteger
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Search
+import com.omnicalc.app.ui.theme.OmniIcons
 
 val LocalNotifier = staticCompositionLocalOf<(String) -> Unit> { {} }
 
@@ -208,7 +209,7 @@ fun ResultBox(
                 modifier = Modifier.size(34.dp)
             ) {
                 Icon(
-                    if (copied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
+                    if (copied) Icons.Rounded.Check else OmniIcons.ContentCopy,
                     if (copied) "Copied" else "Copy",
                     tint = if (copied) omni.accentEmerald else cs.onSurfaceVariant,
                     modifier = Modifier.size(18.dp)
@@ -216,7 +217,7 @@ fun ResultBox(
             }
             if (onSendToCalc != null) {
                 IconButton(onClick = onSendToCalc, modifier = Modifier.size(34.dp)) {
-                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, "Use in Calc", tint = cs.primary, modifier = Modifier.size(18.dp))
+                    Icon(OmniIcons.OpenInNew, "Use in Calc", tint = cs.primary, modifier = Modifier.size(18.dp))
                 }
             }
         }
@@ -256,7 +257,7 @@ fun HistorySheet(
                         selected = pinnedOnly,
                         onClick = { pinnedOnly = !pinnedOnly },
                         label = { Text("Pinned") },
-                        leadingIcon = { Icon(Icons.Rounded.PushPin, null, Modifier.size(16.dp)) }
+                        leadingIcon = { Icon(OmniIcons.PushPin, null, Modifier.size(16.dp)) }
                     )
                     Spacer(Modifier.width(6.dp))
                     TextButton(onClick = { onClear(true) }) { Text("Clear") }
@@ -316,16 +317,16 @@ fun HistorySheet(
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                                     IconButton(onClick = { onPin(entry.id) }, modifier = Modifier.size(32.dp)) {
                                         Icon(
-                                            Icons.Rounded.PushPin, null,
+                                            OmniIcons.PushPin, null,
                                             tint = if (entry.pinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.size(16.dp)
                                         )
                                     }
                                     IconButton(onClick = { clipboard.setText(AnnotatedString(entry.fullResult)) }, modifier = Modifier.size(32.dp)) {
-                                        Icon(Icons.Rounded.ContentCopy, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                                        Icon(OmniIcons.ContentCopy, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                                     }
                                     IconButton(onClick = { onDelete(entry.id) }, modifier = Modifier.size(32.dp)) {
-                                        Icon(Icons.Rounded.DeleteOutline, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
+                                        Icon(OmniIcons.DeleteOutline, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
                                     }
                                 }
                             }
@@ -586,7 +587,7 @@ fun ResultInspectorSheet(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("Full Result Inspector", style = MaterialTheme.typography.headlineMedium)
                 IconButton(onClick = { clipboard.setText(AnnotatedString(rawValue)) }) {
-                    Icon(Icons.Rounded.ContentCopy, "Copy Full Result")
+                    Icon(OmniIcons.ContentCopy, "Copy Full Result")
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

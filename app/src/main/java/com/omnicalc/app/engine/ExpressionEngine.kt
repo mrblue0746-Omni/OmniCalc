@@ -99,6 +99,61 @@ class ExpressionEngine {
         return p.parseLogical()
     }
 
+    /**
+     * Pre-compiles an expression once into a lightweight Double AST so graphing
+     * loops evaluate hundreds of samples without re-normalizing or re-tokenizing.
+     */
+    fun compileDouble(expr: String): CompiledDoubleExpr? {
+        if (expr.isBlank()) return null
+        return runCatching {
+            val norm = normalize(expr)
+            val tokens = tokenize(norm)
+            if (tokens.isEmpty()) return null
+            val ast = DoubleAstCompiler(tokens).parse()
+            CompiledDoubleExpr(ast)
+        }.getOrNull()
+    }
+
+    fun evalCompiled(
+        compiled: CompiledDoubleExpr,
+        vars: Map<String, Double>,
+        angleUnit: AngleUnit = AngleUnit.RAD
+    ): Double = compiled.eval(vars, angleUnit)
+
+    fun exportUserVariables(): Map<String, String> {
+        val rawOpts = CalcFormatOptions(
+            precision = 200,
+            displayDigits = 200,
+            formatMode = NumberFormatMode.NORMAL,
+            groupingStyle = GroupingStyle.NONE
+        )
+        val out = linkedMapOf<String, String>()
+        variables.forEach { (k, v) ->
+            if (v !is CalcValue.Text) {
+                out[k] = v.format(rawOpts, fullPrecision = true)
+            }
+        }
+        return out
+    }
+
+    fun exportUserFunctions(): List<UserFunction> = functions.values.toList()
+
+    fun importUserState(vars: Map<String, String>, funcs: List<UserFunction>, options: CalcFormatOptions = CalcFormatOptions()) {
+        funcs.forEach { fn ->
+            if (fn.name.isNotBlank() && fn.name.lowercase() !in BUILTIN_FUNCTIONS) {
+                functions[fn.name] = fn
+            }
+        }
+        vars.forEach { (name, expr) ->
+            if (name.isNotBlank() && expr.isNotBlank()) {
+                runCatching {
+                    val value = parseAndEval(normalize(expr), options, emptyMap())
+                    variables[name] = value
+                }
+            }
+        }
+    }
+
     fun tryPreview(input: String, options: CalcFormatOptions): String? {
         val raw = input.trim()
         if (raw.isEmpty()) return null
@@ -1081,5 +1136,187 @@ class ExpressionEngine {
             "dot", "cross", "mag", "norm", "bitand", "bitor", "bitxor", "bitnot", "popcnt",
             "deg", "rad", "rand", "randint", "clamp"
         )
+    }
+}
+
+internal sealed class DoubleAst {
+    data class Num(val v: Double) : DoubleAst()
+    data class Var(val name: String, val lower: String) : DoubleAst()
+    data class Neg(val inner: DoubleAst) : DoubleAst()
+    data class Fact(val inner: DoubleAst) : DoubleAst()
+    data class Bin(val op: Char, val left: DoubleAst, val right: DoubleAst) : DoubleAst()
+    data class Call(val fn: String, val args: List<DoubleAst>) : DoubleAst()
+}
+
+class CompiledDoubleExpr internal constructor(private val root: DoubleAst) {
+    fun eval(vars: Map<String, Double>, angleUnit: AngleUnit = AngleUnit.RAD): Double =
+        evalNode(root, vars, angleUnit)
+
+    private fun evalNode(node: DoubleAst, vars: Map<String, Double>, angleUnit: AngleUnit): Double = when (node) {
+        is DoubleAst.Num -> node.v
+        is DoubleAst.Var -> vars[node.name] ?: when (node.lower) {
+            "pi" -> PI
+            "tau" -> 2.0 * PI
+            "e" -> E
+            "phi" -> (1.0 + sqrt(5.0)) / 2.0
+            else -> Double.NaN
+        }
+        is DoubleAst.Neg -> -evalNode(node.inner, vars, angleUnit)
+        is DoubleAst.Fact -> BigMath.gammaDouble(evalNode(node.inner, vars, angleUnit) + 1.0)
+        is DoubleAst.Bin -> {
+            val l = evalNode(node.left, vars, angleUnit)
+            val r = evalNode(node.right, vars, angleUnit)
+            when (node.op) {
+                '+' -> l + r
+                '-' -> l - r
+                '*' -> l * r
+                '/' -> l / r
+                '%' -> l % r
+                '^' -> l.pow(r)
+                else -> Double.NaN
+            }
+        }
+        is DoubleAst.Call -> {
+            val a = node.args.map { evalNode(it, vars, angleUnit) }
+            val x = a.getOrElse(0) { Double.NaN }
+            val toRad: (Double) -> Double = { v ->
+                when (angleUnit) {
+                    AngleUnit.RAD -> v
+                    AngleUnit.DEG -> v * PI / 180.0
+                    AngleUnit.GRAD -> v * PI / 200.0
+                }
+            }
+            val fromRad: (Double) -> Double = { v ->
+                when (angleUnit) {
+                    AngleUnit.RAD -> v
+                    AngleUnit.DEG -> v * 180.0 / PI
+                    AngleUnit.GRAD -> v * 200.0 / PI
+                }
+            }
+            when (node.fn) {
+                "sin" -> sin(toRad(x))
+                "cos" -> cos(toRad(x))
+                "tan" -> tan(toRad(x))
+                "csc" -> 1.0 / sin(toRad(x))
+                "sec" -> 1.0 / cos(toRad(x))
+                "cot" -> 1.0 / tan(toRad(x))
+                "asin", "arcsin" -> fromRad(asin(x))
+                "acos", "arccos" -> fromRad(acos(x))
+                "atan", "arctan" -> fromRad(atan(x))
+                "atan2" -> fromRad(atan2(x, a.getOrElse(1) { 0.0 }))
+                "sinh" -> sinh(x)
+                "cosh" -> cosh(x)
+                "tanh" -> tanh(x)
+                "asinh" -> asinh(x)
+                "acosh" -> acosh(x)
+                "atanh" -> atanh(x)
+                "sqrt" -> sqrt(x)
+                "cbrt" -> Math.cbrt(x)
+                "exp" -> exp(x)
+                "ln" -> ln(x)
+                "log", "log10" -> if (a.size == 2) ln(a[1]) / ln(x) else log10(x)
+                "log2" -> log2(x)
+                "abs" -> abs(x)
+                "floor" -> floor(x)
+                "ceil" -> ceil(x)
+                "round" -> round(x)
+                "sign", "sgn" -> sign(x)
+                "gamma" -> BigMath.gammaDouble(x)
+                "erf" -> StatsEngine.erf(x)
+                "normpdf" -> StatsEngine.normalPdf(x, a.getOrElse(1) { 0.0 }, a.getOrElse(2) { 1.0 })
+                "normcdf" -> StatsEngine.normalCdf(x, a.getOrElse(1) { 0.0 }, a.getOrElse(2) { 1.0 })
+                "min" -> a.minOrNull() ?: Double.NaN
+                "max" -> a.maxOrNull() ?: Double.NaN
+                else -> Double.NaN
+            }
+        }
+    }
+}
+
+private class DoubleAstCompiler(private val tokens: List<ExpressionEngine.Tok>) {
+    private var idx = 0
+    private fun atEnd() = idx >= tokens.size
+    private fun peek() = tokens[idx]
+    private fun consume() = tokens[idx++]
+
+    fun parse(): DoubleAst {
+        val node = parseAdd()
+        if (!atEnd()) throw IllegalArgumentException("Unexpected token: ${peek().raw}")
+        return node
+    }
+
+    fun parseAdd(): DoubleAst {
+        var left = parseMul()
+        while (!atEnd() && peek().type == ExpressionEngine.TokType.OP && (peek().raw == "+" || peek().raw == "-")) {
+            val op = consume().raw[0]
+            left = DoubleAst.Bin(op, left, parseMul())
+        }
+        return left
+    }
+
+    private fun parseMul(): DoubleAst {
+        var left = parseUnary()
+        while (!atEnd() && peek().type == ExpressionEngine.TokType.OP && (peek().raw == "*" || peek().raw == "/" || peek().raw == "%")) {
+            val op = consume().raw[0]
+            left = DoubleAst.Bin(op, left, parseUnary())
+        }
+        return left
+    }
+
+    private fun parseUnary(): DoubleAst {
+        if (!atEnd() && peek().type == ExpressionEngine.TokType.OP) {
+            when (peek().raw) {
+                "+" -> { consume(); return parseUnary() }
+                "-" -> { consume(); return DoubleAst.Neg(parseUnary()) }
+            }
+        }
+        return parsePow()
+    }
+
+    private fun parsePow(): DoubleAst {
+        var b = parsePostfix()
+        if (!atEnd() && peek().type == ExpressionEngine.TokType.OP && peek().raw == "^") {
+            consume()
+            b = DoubleAst.Bin('^', b, parseUnary())
+        }
+        return b
+    }
+
+    private fun parsePostfix(): DoubleAst {
+        var v = parsePrimary()
+        while (!atEnd() && peek().type == ExpressionEngine.TokType.OP && peek().raw == "!") {
+            consume()
+            v = DoubleAst.Fact(v)
+        }
+        return v
+    }
+
+    private fun parsePrimary(): DoubleAst {
+        if (atEnd()) throw IllegalArgumentException("Unexpected end of expression")
+        val t = consume()
+        return when (t.type) {
+            ExpressionEngine.TokType.NUM -> DoubleAst.Num(t.raw.toDoubleOrNull() ?: throw IllegalArgumentException("Invalid number: ${t.raw}"))
+            ExpressionEngine.TokType.LPAREN -> {
+                val v = parseAdd()
+                if (!atEnd() && peek().type == ExpressionEngine.TokType.RPAREN) consume()
+                v
+            }
+            ExpressionEngine.TokType.IDENT -> {
+                val name = t.raw
+                if (!atEnd() && peek().type == ExpressionEngine.TokType.LPAREN) {
+                    consume()
+                    val args = mutableListOf<DoubleAst>()
+                    while (!atEnd() && peek().type != ExpressionEngine.TokType.RPAREN) {
+                        args.add(parseAdd())
+                        if (!atEnd() && peek().type == ExpressionEngine.TokType.COMMA) consume()
+                    }
+                    if (!atEnd() && peek().type == ExpressionEngine.TokType.RPAREN) consume()
+                    DoubleAst.Call(name.lowercase(), args)
+                } else {
+                    DoubleAst.Var(name, name.lowercase())
+                }
+            }
+            else -> throw IllegalArgumentException("Unexpected token: ${t.raw}")
+        }
     }
 }

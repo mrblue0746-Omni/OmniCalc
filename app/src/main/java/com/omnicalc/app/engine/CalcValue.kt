@@ -209,4 +209,7 @@ object NumberFormatter {
         val grouped = groupDigits(body, style)
         return if (neg) "-$grouped" else grouped
     }
+
+    fun stripGrouping(raw: String): String =
+        raw.replace(",", "").replace(" ", "").replace("\u00A0", "").trim()
 }

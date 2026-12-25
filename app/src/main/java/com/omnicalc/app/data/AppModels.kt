@@ -98,3 +98,10 @@ data class ConsoleEntry(
     val isError: Boolean = false,
     val altInfo: String? = null
 )
+
+data class ProgrammerState(
+    val value: String = "3405691582",
+    val bitWidthName: String = "DWORD",
+    val signed: Boolean = false,
+    val base: Int = 16
+)

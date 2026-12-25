@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,6 +19,9 @@ import androidx.compose.ui.unit.sp
 import com.omnicalc.app.data.AppMode
 import com.omnicalc.app.ui.theme.LocalOmniColors
 import kotlinx.coroutines.delay
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import com.omnicalc.app.ui.theme.OmniIcons
 
 private data class GuideItem(val label: String, val detail: String)
 
@@ -69,7 +69,7 @@ private val omniCalcGuides: List<ScreenGuide> = listOf(
         title = "Scientific Calculator",
         summary = "Default arbitrary-precision expression calculator with live preview, exact fractions, complex numbers, and memory.",
         controls = listOf(
-            GuideItem("Status pills (DEG/RAD/GRAD, 50d, FRAC/AUTO, M:#)", "Cycle angle units, jump to Precision in Settings, toggle exact fraction preference, or open Memory."),
+            GuideItem("Status pills (DEG/RAD/GRAD, 50d, FRAC/AUTO)", "Cycle angle units, jump to Precision in Settings, or toggle exact fraction preference."),
             GuideItem("Undo / Redo & Copy", "Step backward/forward through edits or copy the latest result to clipboard."),
             GuideItem("Previous calculation line", "Tap the faded line above the input box to reload that expression for editing."),
             GuideItem("Framed input box & live preview", "Always visible with a blinking cursor. Results update live as you type before pressing =."),
@@ -294,6 +294,7 @@ private val omniCalcGuides: List<ScreenGuide> = listOf(
 @Composable
 fun GuidesSheet(
     initialMode: AppMode,
+    onTryExample: ((AppMode, String) -> Unit)? = null,
     onDismiss: () -> Unit
 ) {
     val cs = MaterialTheme.colorScheme
@@ -399,7 +400,8 @@ fun GuidesSheet(
                 }
 
                 if (activeGuide.examples.isNotEmpty()) {
-                    SectionCard(title = "Examples (tap copy)") {
+                    val canTry = onTryExample != null && activeGuide.mode in setOf(AppMode.CALCULATOR, AppMode.GRAPH, AppMode.CONSOLE)
+                    SectionCard(title = if (canTry) "Examples (try or copy)" else "Examples (tap copy)") {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             activeGuide.examples.forEach { ex ->
                                 var copied by remember(ex) { mutableStateOf(false) }
@@ -426,6 +428,15 @@ fun GuidesSheet(
                                             color = omni.accentCyan,
                                             modifier = Modifier.weight(1f)
                                         )
+                                        if (canTry && activeGuide.mode != null) {
+                                            TextButton(
+                                                onClick = { onTryExample?.invoke(activeGuide.mode, ex) },
+                                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                                                modifier = Modifier.height(28.dp)
+                                            ) {
+                                                Text("Try", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                                            }
+                                        }
                                         IconButton(
                                             onClick = {
                                                 clipboard.setText(AnnotatedString(ex))
@@ -435,7 +446,7 @@ fun GuidesSheet(
                                             modifier = Modifier.size(30.dp)
                                         ) {
                                             Icon(
-                                                if (copied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
+                                                if (copied) Icons.Rounded.Check else OmniIcons.ContentCopy,
                                                 contentDescription = "Copy example",
                                                 tint = if (copied) omni.accentEmerald else cs.onSurfaceVariant,
                                                 modifier = Modifier.size(16.dp)

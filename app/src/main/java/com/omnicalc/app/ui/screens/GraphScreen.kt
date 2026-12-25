@@ -12,8 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -41,6 +39,9 @@ import com.omnicalc.app.ui.components.SectionCard
 import java.math.BigDecimal
 import java.util.Locale
 import kotlin.math.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import com.omnicalc.app.ui.theme.OmniIcons
 
 @Composable
 fun GraphScreen(vm: MainViewModel) {
@@ -58,9 +59,15 @@ fun GraphScreen(vm: MainViewModel) {
     var traceY by remember { mutableStateOf<Double?>(null) }
     var newSliderName by remember { mutableStateOf("") }
     var sliderError by remember { mutableStateOf<String?>(null) }
+    var editingSlider by remember { mutableStateOf<com.omnicalc.app.data.GraphSlider?>(null) }
 
     val sliderVars = remember(sliders) {
         sliders.associate { it.name to it.value }
+    }
+    val compiledExprs = remember(equations) {
+        equations.associate { eq ->
+            eq.id to (vm.engine.compileDouble(eq.expr) to vm.engine.compileDouble(eq.exprY))
+        }
     }
 
     Column(
@@ -167,20 +174,25 @@ fun GraphScreen(vm: MainViewModel) {
                         drawLine(axisColor, Offset(0f, originY), Offset(w, originY), strokeWidth = 2.5f)
                     }
 
-                    // Plot all visible equations
+                    // Plot all visible equations using pre-compiled ASTs (zero per-sample tokenization)
+                    val evalVars = HashMap<String, Double>(sliderVars.size + 4)
                     equations.filter { it.visible && it.expr.isNotBlank() }.forEach { eq ->
+                        val pair = compiledExprs[eq.id] ?: return@forEach
+                        val compX = pair.first ?: return@forEach
+                        val compY = pair.second
                         val curveColor = Color(eq.colorHex)
                         val path = Path()
                         var started = false
                         var prevY = Double.NaN
+                        evalVars.clear()
+                        evalVars.putAll(sliderVars)
                         when (eq.type) {
                             GraphPlotType.CARTESIAN -> {
                                 val samples = 420
                                 for (i in 0..samples) {
                                     val x = minX + (maxX - minX) * i / samples
-                                    val y = runCatching {
-                                        vm.engine.evalDouble(eq.expr, sliderVars + ("x" to x), AngleUnit.RAD)
-                                    }.getOrDefault(Double.NaN)
+                                    evalVars["x"] = x
+                                    val y = vm.engine.evalCompiled(compX, evalVars, AngleUnit.RAD)
                                     if (!y.isFinite() || abs(y - centerY) > (maxY - minY) * 8) {
                                         started = false
                                         prevY = Double.NaN
@@ -212,9 +224,8 @@ fun GraphScreen(vm: MainViewModel) {
                                 var prevX = Double.NaN
                                 for (i in 0..samples) {
                                     val y = minY + (maxY - minY) * i / samples
-                                    val x = runCatching {
-                                        vm.engine.evalDouble(eq.expr, sliderVars + ("y" to y), AngleUnit.RAD)
-                                    }.getOrDefault(Double.NaN)
+                                    evalVars["y"] = y
+                                    val x = vm.engine.evalCompiled(compX, evalVars, AngleUnit.RAD)
                                     if (!x.isFinite() || abs(x - centerX) > (maxX - minX) * 8) {
                                         started = false
                                         prevX = Double.NaN
@@ -246,9 +257,10 @@ fun GraphScreen(vm: MainViewModel) {
                                 val maxT = 6.0 * PI
                                 for (i in 0..samples) {
                                     val t = maxT * i / samples
-                                    val r = runCatching {
-                                        vm.engine.evalDouble(eq.expr, sliderVars + ("theta" to t) + ("t" to t) + ("x" to t), AngleUnit.RAD)
-                                    }.getOrDefault(Double.NaN)
+                                    evalVars["theta"] = t
+                                    evalVars["t"] = t
+                                    evalVars["x"] = t
+                                    val r = vm.engine.evalCompiled(compX, evalVars, AngleUnit.RAD)
                                     if (!r.isFinite() || abs(r) > 1000) { started = false; continue }
                                     val x = r * cos(t)
                                     val y = r * sin(t)
@@ -258,14 +270,16 @@ fun GraphScreen(vm: MainViewModel) {
                                 }
                             }
                             GraphPlotType.PARAMETRIC -> {
+                                if (compY == null) return@forEach
                                 val samples = 500
                                 val tMin = -2.0 * PI
                                 val tMax = 2.0 * PI
                                 for (i in 0..samples) {
                                     val t = tMin + (tMax - tMin) * i / samples
-                                    val vars = sliderVars + ("t" to t) + ("x" to t)
-                                    val x = runCatching { vm.engine.evalDouble(eq.expr, vars, AngleUnit.RAD) }.getOrDefault(Double.NaN)
-                                    val y = runCatching { vm.engine.evalDouble(eq.exprY, vars, AngleUnit.RAD) }.getOrDefault(Double.NaN)
+                                    evalVars["t"] = t
+                                    evalVars["x"] = t
+                                    val x = vm.engine.evalCompiled(compX, evalVars, AngleUnit.RAD)
+                                    val y = vm.engine.evalCompiled(compY, evalVars, AngleUnit.RAD)
                                     if (!x.isFinite() || !y.isFinite()) { started = false; continue }
                                     val sx = (w / 2.0 + (x - centerX) * scale).toFloat()
                                     val sy = (h / 2.0 - (y - centerY) * scale).toFloat()
@@ -284,10 +298,12 @@ fun GraphScreen(vm: MainViewModel) {
                             val tx = traceX!!
                             val sx = (w / 2.0 + (tx - centerX) * scale).toFloat()
                             drawLine(axisColor.copy(alpha = 0.5f), Offset(sx, 0f), Offset(sx, h), strokeWidth = 2f)
+                            evalVars.clear()
+                            evalVars.putAll(sliderVars)
+                            evalVars["x"] = tx
                             cartesianXEqs.forEach { eq ->
-                                val ty = runCatching {
-                                    vm.engine.evalDouble(eq.expr, sliderVars + ("x" to tx), AngleUnit.RAD)
-                                }.getOrDefault(Double.NaN)
+                                val comp = compiledExprs[eq.id]?.first ?: return@forEach
+                                val ty = vm.engine.evalCompiled(comp, evalVars, AngleUnit.RAD)
                                 if (ty.isFinite()) {
                                     val sy = (h / 2.0 - (ty - centerY) * scale).toFloat()
                                     drawCircle(Color(eq.colorHex), radius = 9f, center = Offset(sx, sy))
@@ -299,10 +315,12 @@ fun GraphScreen(vm: MainViewModel) {
                             val ty = traceY!!
                             val sy = (h / 2.0 - (ty - centerY) * scale).toFloat()
                             drawLine(axisColor.copy(alpha = 0.5f), Offset(0f, sy), Offset(w, sy), strokeWidth = 2f)
+                            evalVars.clear()
+                            evalVars.putAll(sliderVars)
+                            evalVars["y"] = ty
                             cartesianYEqs.forEach { eq ->
-                                val tx = runCatching {
-                                    vm.engine.evalDouble(eq.expr, sliderVars + ("y" to ty), AngleUnit.RAD)
-                                }.getOrDefault(Double.NaN)
+                                val comp = compiledExprs[eq.id]?.first ?: return@forEach
+                                val tx = vm.engine.evalCompiled(comp, evalVars, AngleUnit.RAD)
                                 if (tx.isFinite()) {
                                     val sx = (w / 2.0 + (tx - centerX) * scale).toFloat()
                                     drawCircle(Color(eq.colorHex), radius = 9f, center = Offset(sx, sy))
@@ -335,12 +353,14 @@ fun GraphScreen(vm: MainViewModel) {
                     val lines = buildList {
                         if (firstXEq != null) {
                             val tx = traceX!!
-                            val ty = runCatching { vm.engine.evalDouble(firstXEq.expr, sliderVars + ("x" to tx), AngleUnit.RAD) }.getOrNull()
+                            val comp = compiledExprs[firstXEq.id]?.first
+                            val ty = comp?.let { vm.engine.evalCompiled(it, sliderVars + ("x" to tx), AngleUnit.RAD) }
                             add("x = ${formatTick(tx, grouping)}" + (if (ty != null && ty.isFinite()) "   y = ${formatTick(ty, grouping)}" else ""))
                         }
                         if (firstYEq != null && traceY != null) {
                             val ty = traceY!!
-                            val tx = runCatching { vm.engine.evalDouble(firstYEq.expr, sliderVars + ("y" to ty), AngleUnit.RAD) }.getOrNull()
+                            val comp = compiledExprs[firstYEq.id]?.first
+                            val tx = comp?.let { vm.engine.evalCompiled(it, sliderVars + ("y" to ty), AngleUnit.RAD) }
                             add("y = ${formatTick(ty, grouping)}" + (if (tx != null && tx.isFinite()) "   x = ${formatTick(tx, grouping)}" else ""))
                         }
                         if (isEmpty()) {
@@ -467,7 +487,7 @@ fun GraphScreen(vm: MainViewModel) {
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                         modifier = Modifier.height(30.dp)
                     ) {
-                        Icon(Icons.Rounded.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(OmniIcons.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
                         Text("Reset", style = MaterialTheme.typography.labelMedium)
                     }
@@ -493,12 +513,26 @@ fun GraphScreen(vm: MainViewModel) {
                     }
                     Column {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                "${sl.name} = ${String.format(Locale.US, "%.2f", sl.value)}",
-                                style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace),
-                                modifier = Modifier.width(82.dp),
-                                color = if (usedVisible) cs.secondary else cs.onSurfaceVariant
-                            )
+                            Column(
+                                modifier = Modifier
+                                    .width(86.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable { editingSlider = sl }
+                                    .padding(horizontal = 4.dp, vertical = 2.dp)
+                            ) {
+                                Text(
+                                    "${sl.name} = ${String.format(Locale.US, "%.2f", sl.value)}",
+                                    style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace),
+                                    color = if (usedVisible) cs.secondary else cs.onSurfaceVariant,
+                                    maxLines = 1
+                                )
+                                Text(
+                                    "${formatTick(sl.min, grouping)}..${formatTick(sl.max, grouping)}",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontFamily = FontFamily.Monospace),
+                                    color = cs.onSurfaceVariant.copy(alpha = 0.65f),
+                                    maxLines = 1
+                                )
+                            }
                             Slider(
                                 value = sl.value.toFloat().coerceIn(sl.min.toFloat(), sl.max.toFloat()),
                                 onValueChange = { vm.updateSlider(sl.name, it.toDouble()) },
@@ -547,6 +581,54 @@ fun GraphScreen(vm: MainViewModel) {
             }
         }
         Spacer(Modifier.height(16.dp))
+    }
+
+    editingSlider?.let { target ->
+        var minTxt by remember(target.name) { mutableStateOf(target.min.toString()) }
+        var maxTxt by remember(target.name) { mutableStateOf(target.max.toString()) }
+        var rangeErr by remember(target.name) { mutableStateOf<String?>(null) }
+        AlertDialog(
+            onDismissRequest = { editingSlider = null },
+            title = { Text("Range for '${target.name}'") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = minTxt,
+                        onValueChange = { minTxt = it; rangeErr = null },
+                        label = { Text("Min") },
+                        singleLine = true,
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                            keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal
+                        )
+                    )
+                    OutlinedTextField(
+                        value = maxTxt,
+                        onValueChange = { maxTxt = it; rangeErr = null },
+                        label = { Text("Max") },
+                        singleLine = true,
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                            keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal
+                        )
+                    )
+                    rangeErr?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = cs.error) }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val mn = minTxt.trim().toDoubleOrNull()
+                    val mx = maxTxt.trim().toDoubleOrNull()
+                    if (mn == null || mx == null) {
+                        rangeErr = "Enter valid numbers"
+                    } else {
+                        val err = vm.updateSliderRange(target.name, mn, mx)
+                        if (err != null) rangeErr = err else editingSlider = null
+                    }
+                }) { Text("Save") }
+            },
+            dismissButton = {
+                TextButton(onClick = { editingSlider = null }) { Text("Cancel") }
+            }
+        )
     }
 }
 

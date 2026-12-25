@@ -33,6 +33,7 @@ fun MatrixScreen(vm: MainViewModel) {
     var vecAText by remember { mutableStateOf("3, -1, 4") }
     var vecBText by remember { mutableStateOf("2, 5, -2") }
     var vecResult by remember { mutableStateOf("") }
+    var lastScalarToCalc by remember { mutableStateOf<String?>(null) }
 
     fun parseMat(text: String): Matrix {
         val rows = text.trim().lines().filter { it.isNotBlank() }.map { line ->
@@ -126,15 +127,34 @@ fun MatrixScreen(vm: MainViewModel) {
 
             SectionCard(title = "Operations") {
                 val ops = listOf(
-                    "det(A)" to { runMatOp("det(A)") { a, _ -> NumberFormatter.formatDecimal(MatrixEngine.determinant(a), NumberFormatMode.AUTO, 14, 4, settings.groupingStyle) } },
-                    "A⁻¹" to { runMatOp("A⁻¹") { a, _ -> MatrixEngine.formatMatrix(MatrixEngine.inverse(a), 8) } },
-                    "RREF(A)" to { runMatOp("RREF(A)") { a, _ -> MatrixEngine.formatMatrix(MatrixEngine.rref(a), 8) } },
-                    "Rank(A)" to { runMatOp("Rank(A)") { a, _ -> MatrixEngine.rank(a).toString() } },
-                    "Aᵀ" to { runMatOp("Transpose Aᵀ") { a, _ -> MatrixEngine.formatMatrix(MatrixEngine.transpose(a), 8) } },
-                    "Trace" to { runMatOp("Trace(A)") { a, _ -> NumberFormatter.formatDecimal(MatrixEngine.trace(a), NumberFormatMode.AUTO, 14, 4, settings.groupingStyle) } },
-                    "A²" to { runMatOp("A²") { a, _ -> MatrixEngine.formatMatrix(MatrixEngine.power(a, 2), 8) } },
-                    "A³" to { runMatOp("A³") { a, _ -> MatrixEngine.formatMatrix(MatrixEngine.power(a, 3), 8) } },
+                    "det(A)" to {
+                        runMatOp("det(A)") { a, _ ->
+                            val det = MatrixEngine.determinant(a)
+                            lastScalarToCalc = det.stripTrailingZeros().toPlainString()
+                            NumberFormatter.formatDecimal(det, NumberFormatMode.AUTO, 14, 4, settings.groupingStyle)
+                        }
+                    },
+                    "A⁻¹" to { lastScalarToCalc = null; runMatOp("A⁻¹") { a, _ -> MatrixEngine.formatMatrix(MatrixEngine.inverse(a), 8) } },
+                    "RREF(A)" to { lastScalarToCalc = null; runMatOp("RREF(A)") { a, _ -> MatrixEngine.formatMatrix(MatrixEngine.rref(a), 8) } },
+                    "Rank(A)" to {
+                        runMatOp("Rank(A)") { a, _ ->
+                            val rk = MatrixEngine.rank(a).toString()
+                            lastScalarToCalc = rk
+                            rk
+                        }
+                    },
+                    "Aᵀ" to { lastScalarToCalc = null; runMatOp("Transpose Aᵀ") { a, _ -> MatrixEngine.formatMatrix(MatrixEngine.transpose(a), 8) } },
+                    "Trace" to {
+                        runMatOp("Trace(A)") { a, _ ->
+                            val tr = MatrixEngine.trace(a)
+                            lastScalarToCalc = tr.stripTrailingZeros().toPlainString()
+                            NumberFormatter.formatDecimal(tr, NumberFormatMode.AUTO, 14, 4, settings.groupingStyle)
+                        }
+                    },
+                    "A²" to { lastScalarToCalc = null; runMatOp("A²") { a, _ -> MatrixEngine.formatMatrix(MatrixEngine.power(a, 2), 8) } },
+                    "A³" to { lastScalarToCalc = null; runMatOp("A³") { a, _ -> MatrixEngine.formatMatrix(MatrixEngine.power(a, 3), 8) } },
                     "Solve Ax=b" to {
+                        lastScalarToCalc = null
                         runMatOp("Solution x (Ax = b)") { a, b ->
                             val bm = b ?: throw CalculationException("Provide vector b in Matrix B")
                             val rhs = bm.flatten()
@@ -144,15 +164,16 @@ fun MatrixScreen(vm: MainViewModel) {
                         }
                     },
                     "Eigen (2×2)" to {
+                        lastScalarToCalc = null
                         runMatOp("Eigenvalues λ") { a, _ ->
                             val (l1, l2) = MatrixEngine.eigenvalues2x2(a)
                             val opts = settings.toFormatOptions()
                             "λ₁ = ${CalcValue.Complex(l1).format(opts)}\nλ₂ = ${CalcValue.Complex(l2).format(opts)}"
                         }
                     },
-                    "A + B" to { runMatOp("A + B") { a, b -> MatrixEngine.formatMatrix(MatrixEngine.add(a, b ?: throw CalculationException("Provide Matrix B"))) } },
-                    "A − B" to { runMatOp("A − B") { a, b -> MatrixEngine.formatMatrix(MatrixEngine.sub(a, b ?: throw CalculationException("Provide Matrix B"))) } },
-                    "A × B" to { runMatOp("A × B") { a, b -> MatrixEngine.formatMatrix(MatrixEngine.multiply(a, b ?: throw CalculationException("Provide Matrix B"))) } }
+                    "A + B" to { lastScalarToCalc = null; runMatOp("A + B") { a, b -> MatrixEngine.formatMatrix(MatrixEngine.add(a, b ?: throw CalculationException("Provide Matrix B"))) } },
+                    "A − B" to { lastScalarToCalc = null; runMatOp("A − B") { a, b -> MatrixEngine.formatMatrix(MatrixEngine.sub(a, b ?: throw CalculationException("Provide Matrix B"))) } },
+                    "A × B" to { lastScalarToCalc = null; runMatOp("A × B") { a, b -> MatrixEngine.formatMatrix(MatrixEngine.multiply(a, b ?: throw CalculationException("Provide Matrix B"))) } }
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     ops.chunked(3).forEach { row ->
@@ -173,7 +194,12 @@ fun MatrixScreen(vm: MainViewModel) {
             if (matError != null) {
                 Text(matError!!, color = cs.error, modifier = Modifier.padding(horizontal = 4.dp))
             }
-            ResultBox("Output", matResult, accent = cs.primary)
+            ResultBox(
+                label = "Output",
+                value = matResult,
+                accent = cs.primary,
+                onSendToCalc = lastScalarToCalc?.let { scalar -> { vm.sendToCalculator(scalar) } }
+            )
         } else {
             SectionCard(title = "Vector Lab") {
                 OutlinedTextField(
@@ -198,6 +224,7 @@ fun MatrixScreen(vm: MainViewModel) {
                         val magA = MatrixEngine.magnitude(a)
                         val magB = MatrixEngine.magnitude(b)
                         val ang = MatrixEngine.angleBetween(a, b, settings.angleUnit)
+                        lastScalarToCalc = dot.stripTrailingZeros().toPlainString()
                         val cross = if (a.size == 3 && b.size == 3) {
                             "\nA × B = [${MatrixEngine.cross3(a, b).joinToString(", ") { it.stripTrailingZeros().toPlainString() }}]"
                         } else ""
@@ -206,13 +233,21 @@ fun MatrixScreen(vm: MainViewModel) {
                             "|B| = ${NumberFormatter.formatDecimal(magB, NumberFormatMode.AUTO, 12, 4, settings.groupingStyle)}\n" +
                             "Angle = ${BigMath.roundTo(ang, 10).toPlainString()} ${settings.angleUnit.label}" + cross
                     } catch (e: Exception) {
+                        lastScalarToCalc = null
                         "Error: ${e.message}"
                     }
                 }, modifier = Modifier.fillMaxWidth()) {
                     Text("Compute All Vector Properties")
                 }
             }
-            if (vecResult.isNotEmpty()) ResultBox("Vector Result", vecResult, accent = cs.secondary)
+            if (vecResult.isNotEmpty()) {
+                ResultBox(
+                    label = "Vector Result",
+                    value = vecResult,
+                    accent = cs.secondary,
+                    onSendToCalc = lastScalarToCalc?.let { scalar -> { vm.sendToCalculator(scalar) } }
+                )
+            }
         }
         Spacer(Modifier.height(16.dp))
     }

@@ -20,10 +20,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Backspace
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -47,6 +43,12 @@ import com.omnicalc.app.ui.components.PillBadge
 import com.omnicalc.app.ui.components.SectionCard
 import com.omnicalc.app.ui.theme.LocalOmniColors
 import java.math.BigDecimal
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
+import com.omnicalc.app.ui.theme.OmniIcons
 
 @Composable
 fun CurrencyScreen(
@@ -139,9 +141,9 @@ fun CurrencyScreen(
                     ) {
                         Icon(
                             when (snapshot.source) {
-                                RateSource.LIVE -> Icons.Rounded.CloudDone
-                                RateSource.CACHED -> Icons.Rounded.CloudQueue
-                                RateSource.OFFLINE -> Icons.Rounded.CloudOff
+                                RateSource.LIVE -> OmniIcons.CloudDone
+                                RateSource.CACHED -> OmniIcons.CloudQueue
+                                RateSource.OFFLINE -> OmniIcons.CloudOff
                             },
                             contentDescription = null,
                             tint = sourceColor,
@@ -296,7 +298,7 @@ fun CurrencyScreen(
                                     },
                                     modifier = Modifier.size(32.dp)
                                 ) {
-                                    Icon(Icons.Rounded.ContentCopy, "Copy converted", modifier = Modifier.size(17.dp), tint = cs.onSurfaceVariant)
+                                    Icon(OmniIcons.ContentCopy, "Copy converted", modifier = Modifier.size(17.dp), tint = cs.onSurfaceVariant)
                                 }
                                 IconButton(
                                     onClick = {
@@ -305,7 +307,7 @@ fun CurrencyScreen(
                                     },
                                     modifier = Modifier.size(32.dp)
                                 ) {
-                                    Icon(Icons.AutoMirrored.Rounded.OpenInNew, "Send to Calc", modifier = Modifier.size(17.dp), tint = cs.primary)
+                                    Icon(OmniIcons.OpenInNew, "Send to Calc", modifier = Modifier.size(17.dp), tint = cs.primary)
                                 }
                             }
                         }
@@ -359,7 +361,7 @@ fun CurrencyScreen(
                     .offset(y = (-6).dp)
                     .rotate(swapRotation)
             ) {
-                Icon(Icons.Rounded.SwapVert, "Swap currencies", modifier = Modifier.size(22.dp))
+                Icon(OmniIcons.SwapVert, "Swap currencies", modifier = Modifier.size(22.dp))
             }
         }
 

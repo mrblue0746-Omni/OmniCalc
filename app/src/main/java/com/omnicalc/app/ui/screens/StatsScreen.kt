@@ -2,9 +2,11 @@ package com.omnicalc.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -13,6 +15,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.omnicalc.app.engine.DescriptiveStats
 import com.omnicalc.app.engine.NumberFormatMode
@@ -109,28 +112,36 @@ fun StatsScreen(vm: MainViewModel) {
                 }
 
                 stats?.let { s ->
-                    SectionCard(title = "Summary Statistics (n = ${s.count})") {
+                    SectionCard(title = "Summary Statistics (n = ${s.count}) • tap value for Calc") {
                         val rows = listOf(
-                            "Mean" to fmt(s.mean),
-                            "Median" to fmt(s.median),
-                            "Mode" to (if (s.mode.isEmpty()) "None" else s.mode.joinToString(", ") { fmt(it) }),
-                            "Sum" to fmt(s.sum),
-                            "Std Dev (sample s)" to fmt(s.stdSample),
-                            "Std Dev (pop σ)" to fmt(s.stdPop),
-                            "Variance (sample s²)" to fmt(s.varSample),
-                            "Variance (pop σ²)" to fmt(s.varPop),
-                            "Min / Max" to "${fmt(s.min)}  /  ${fmt(s.max)}",
-                            "Range" to fmt(s.range),
-                            "Q1 / Q3 / IQR" to "${fmt(s.q1)} / ${fmt(s.q3)} / ${fmt(s.iqr)}",
-                            "Geometric Mean" to fmt(s.geoMean),
-                            "Harmonic Mean" to fmt(s.harmonicMean),
-                            "Skewness" to fmt(s.skewness),
-                            "Excess Kurtosis" to fmt(s.kurtosis)
+                            Triple("Mean", fmt(s.mean), s.mean),
+                            Triple("Median", fmt(s.median), s.median),
+                            Triple("Mode", if (s.mode.isEmpty()) "None" else s.mode.joinToString(", ") { fmt(it) }, s.mode.firstOrNull()),
+                            Triple("Sum", fmt(s.sum), s.sum),
+                            Triple("Std Dev (sample s)", fmt(s.stdSample), s.stdSample),
+                            Triple("Std Dev (pop σ)", fmt(s.stdPop), s.stdPop),
+                            Triple("Variance (sample s²)", fmt(s.varSample), s.varSample),
+                            Triple("Variance (pop σ²)", fmt(s.varPop), s.varPop),
+                            Triple("Min / Max", "${fmt(s.min)}  /  ${fmt(s.max)}", null),
+                            Triple("Range", fmt(s.range), s.range),
+                            Triple("Q1 / Q3 / IQR", "${fmt(s.q1)} / ${fmt(s.q3)} / ${fmt(s.iqr)}", null),
+                            Triple("Geometric Mean", fmt(s.geoMean), s.geoMean),
+                            Triple("Harmonic Mean", fmt(s.harmonicMean), s.harmonicMean),
+                            Triple("Skewness", fmt(s.skewness), s.skewness),
+                            Triple("Excess Kurtosis", fmt(s.kurtosis), s.kurtosis)
                         )
-                        rows.forEach { (k, v) ->
-                            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                        rows.forEach { (k, v, raw) ->
+                            val rowMod = if (raw != null && raw.isFinite()) {
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable { vm.sendToCalculator(BigDecimal.valueOf(raw).stripTrailingZeros().toPlainString()) }
+                                    .padding(vertical = 4.dp)
+                            } else {
+                                Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                            }
+                            Row(rowMod, horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text(k, style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
-                                Text(v, style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace), color = cs.onSurface)
+                                Text(v, style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace), color = if (raw != null && raw.isFinite()) cs.primary else cs.onSurface)
                             }
                             HorizontalDivider(color = cs.outlineVariant.copy(alpha = 0.45f))
                         }
@@ -235,12 +246,14 @@ fun StatsScreen(vm: MainViewModel) {
                     OutlinedTextField(
                         value = p1, onValueChange = { p1 = it },
                         label = { Text(if (distType == 0) "x (or z-score)" else "k (successes/events)") },
+                        keyboardOptions = KeyboardOptions(keyboardType = if (distType == 0) KeyboardType.Decimal else KeyboardType.Number),
                         singleLine = true, modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(Modifier.height(6.dp))
                     OutlinedTextField(
                         value = p2, onValueChange = { p2 = it },
                         label = { Text(when (distType) { 0 -> "Mean μ"; 1 -> "Trials n"; else -> "Rate λ" }) },
+                        keyboardOptions = KeyboardOptions(keyboardType = if (distType == 1) KeyboardType.Number else KeyboardType.Decimal),
                         singleLine = true, modifier = Modifier.fillMaxWidth()
                     )
                     if (distType != 2) {
@@ -248,6 +261,7 @@ fun StatsScreen(vm: MainViewModel) {
                         OutlinedTextField(
                             value = p3, onValueChange = { p3 = it },
                             label = { Text(if (distType == 0) "Std Dev σ" else "Probability p") },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                             singleLine = true, modifier = Modifier.fillMaxWidth()
                         )
                     }

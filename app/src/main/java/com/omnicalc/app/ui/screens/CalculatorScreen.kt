@@ -16,11 +16,6 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Backspace
-import androidx.compose.material.icons.automirrored.rounded.Redo
-import androidx.compose.material.icons.automirrored.rounded.Undo
-import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -43,12 +38,12 @@ import com.omnicalc.app.ui.components.OmniKey
 import com.omnicalc.app.ui.components.PillBadge
 import com.omnicalc.app.ui.components.ResultInspectorSheet
 import com.omnicalc.app.ui.theme.LocalOmniColors
+import com.omnicalc.app.ui.theme.OmniIcons
 
 @Composable
 fun CalculatorScreen(
     vm: MainViewModel,
-    onOpenSettings: () -> Unit,
-    onOpenMemory: () -> Unit
+    onOpenSettings: () -> Unit
 ) {
     val cs = MaterialTheme.colorScheme
     val omni = LocalOmniColors.current
@@ -63,7 +58,6 @@ fun CalculatorScreen(
     val altFrac by vm.lastAltFraction.collectAsState()
     val error by vm.calcError.collectAsState()
     val fullResult by vm.lastFullResult.collectAsState()
-    val memory by vm.memory.collectAsState()
 
     var secondMode by remember { mutableStateOf(false) }
     var hypMode by remember { mutableStateOf(false) }
@@ -154,15 +148,12 @@ fun CalculatorScreen(
                             if (settings.fractionPreferred) "FRAC" else settings.formatMode.label,
                             active = settings.fractionPreferred
                         ) { vm.toggleFractionMode() }
-                        if (memory.isNotEmpty()) {
-                            PillBadge("M:${memory.size}", active = true) { onOpenMemory() }
-                        }
                         Spacer(Modifier.width(2.dp))
                         IconButton(onClick = { vm.undo() }, modifier = Modifier.size(26.dp)) {
-                            Icon(Icons.AutoMirrored.Rounded.Undo, "Undo", tint = cs.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                            Icon(OmniIcons.Undo, "Undo", tint = cs.onSurfaceVariant, modifier = Modifier.size(16.dp))
                         }
                         IconButton(onClick = { vm.redo() }, modifier = Modifier.size(26.dp)) {
-                            Icon(Icons.AutoMirrored.Rounded.Redo, "Redo", tint = cs.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                            Icon(OmniIcons.Redo, "Redo", tint = cs.onSurfaceVariant, modifier = Modifier.size(16.dp))
                         }
                         IconButton(
                             onClick = {
@@ -174,7 +165,7 @@ fun CalculatorScreen(
                             },
                             modifier = Modifier.size(26.dp)
                         ) {
-                            Icon(Icons.Rounded.ContentCopy, "Copy", tint = cs.onSurfaceVariant, modifier = Modifier.size(15.dp))
+                            Icon(OmniIcons.ContentCopy, "Copy", tint = cs.onSurfaceVariant, modifier = Modifier.size(15.dp))
                         }
                     }
 
@@ -305,9 +296,18 @@ fun CalculatorScreen(
                 listOf(
                     "MC" to { vm.memoryClear(); notify("Memory cleared") },
                     "MR" to { vm.memoryRecall() },
-                    "M+" to { vm.memoryAdd(1); notify("Added to memory") },
-                    "M−" to { vm.memoryAdd(-1); notify("Subtracted from memory") },
-                    "MS" to { vm.memoryStore(); notify("Stored to memory") }
+                    "M+" to {
+                        val err = vm.memoryAdd(1)
+                        notify(err ?: "Added to memory")
+                    },
+                    "M−" to {
+                        val err = vm.memoryAdd(-1)
+                        notify(err ?: "Subtracted from memory")
+                    },
+                    "MS" to {
+                        val err = vm.memoryStore()
+                        notify(err ?: "Stored to memory")
+                    }
                 ).forEach { (label, action) ->
                     Surface(
                         shape = RoundedCornerShape(10.dp),
@@ -338,7 +338,7 @@ fun CalculatorScreen(
                 ) {
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 10.dp)) {
                         Icon(
-                            if (settings.scientificExpanded) Icons.Rounded.ExpandMore else Icons.Rounded.ExpandLess,
+                            if (settings.scientificExpanded) OmniIcons.ExpandMore else OmniIcons.ExpandLess,
                             "Toggle Scientific Keys",
                             tint = if (settings.scientificExpanded) cs.onPrimaryContainer else cs.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
@@ -506,7 +506,7 @@ fun CalculatorScreen(
                         border = BorderStroke(0.75.dp, cs.outlineVariant.copy(alpha = 0.65f))
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.AutoMirrored.Rounded.Backspace, "Backspace", tint = cs.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                            Icon(OmniIcons.Backspace, "Backspace", tint = cs.onSurfaceVariant, modifier = Modifier.size(20.dp))
                         }
                     }
                     OmniKey("=", Modifier.weight(1f).height(mainKeyHeight), omni.equalsKey, omni.equalsKeyText, 24.sp, FontWeight.Bold, cornerRadius = 18, hapticsEnabled = haptics) {

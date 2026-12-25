@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Exclude ephemeral cached exchange rates from cloud backups -->
+    <exclude domain="file" path="currency_rates.json" />
+    <exclude domain="file" path="omnicalc_state.json.tmp" />
+</full-backup-content>

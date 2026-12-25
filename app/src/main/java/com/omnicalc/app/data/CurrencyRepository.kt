@@ -22,8 +22,8 @@ data class CurrencySnapshot(
  * Fetches free, zero-API-key exchange rates from open.er-api.com and caches them locally.
  * Always falls back gracefully to cached rates or built-in offline reference rates.
  */
-class CurrencyRepository(context: Context) {
-    private val cacheFile = File(context.filesDir, "currency_rates.json")
+class CurrencyRepository(private val cacheFile: File) {
+    constructor(context: Context) : this(File(context.filesDir, "currency_rates.json"))
 
     fun loadInitial(): CurrencySnapshot {
         return loadCached() ?: CurrencySnapshot(
@@ -77,7 +77,7 @@ class CurrencyRepository(context: Context) {
                 val updated = root.optString("time_last_update_utc", "Live")
                 val now = System.currentTimeMillis()
                 root.put("fetched_at_ms", now)
-                runCatching { cacheFile.writeText(root.toString()) }
+                runCatching { StorageManager.writeAtomically(cacheFile, root.toString()) }
                 CurrencySnapshot(
                     usdRates = parsed,
                     updatedLabel = shortenUtcLabel(updated),
@@ -94,20 +94,20 @@ class CurrencyRepository(context: Context) {
         runCatching { if (cacheFile.exists()) cacheFile.delete() }
     }
 
-    private fun parseRatesObject(ratesObj: JSONObject): Map<String, BigDecimal> {
+    internal fun parseRatesObject(ratesObj: JSONObject): Map<String, BigDecimal> {
         val map = linkedMapOf<String, BigDecimal>()
         val keys = ratesObj.keys()
         while (keys.hasNext()) {
-            val code = keys.next().uppercase()
-            val value = ratesObj.optDouble(code, Double.NaN)
+            val rawKey = keys.next()
+            val value = ratesObj.optDouble(rawKey, Double.NaN)
             if (value.isFinite() && value > 0.0) {
-                map[code] = BigDecimal.valueOf(value)
+                map[rawKey.uppercase()] = BigDecimal.valueOf(value)
             }
         }
         return map
     }
 
-    private fun shortenUtcLabel(raw: String): String {
+    internal fun shortenUtcLabel(raw: String): String {
         // Turn "Fri, 25 Dec 2026 00:02:31 +0000" -> "25 Dec 2026, 00:02 UTC"
         val match = Regex("""\b(\d{1,2}\s+[A-Za-z]{3}\s+\d{4})\s+(\d{2}:\d{2})""").find(raw)
         return if (match != null) "${match.groupValues[1]}, ${match.groupValues[2]} UTC" else raw

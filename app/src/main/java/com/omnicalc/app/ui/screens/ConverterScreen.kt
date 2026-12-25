@@ -8,12 +8,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.CurrencyExchange
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -31,6 +25,10 @@ import com.omnicalc.app.ui.MainViewModel
 import com.omnicalc.app.ui.components.LocalNotifier
 import com.omnicalc.app.ui.components.SectionCard
 import java.math.BigDecimal
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
+import com.omnicalc.app.ui.theme.OmniIcons
 
 @Composable
 fun ConverterScreen(vm: MainViewModel) {
@@ -75,7 +73,7 @@ fun ConverterScreen(vm: MainViewModel) {
                 onClick = { vm.selectMode(AppMode.CURRENCY) },
                 modifier = Modifier.size(40.dp)
             ) {
-                Icon(Icons.Rounded.CurrencyExchange, "Open Currency Converter", tint = cs.primary, modifier = Modifier.size(20.dp))
+                Icon(OmniIcons.CurrencyExchange, "Open Currency Converter", tint = cs.primary, modifier = Modifier.size(20.dp))
             }
         }
 
@@ -222,13 +220,13 @@ fun ConverterScreen(vm: MainViewModel) {
                             clipboard.setText(AnnotatedString(c.value))
                             notify("Copied ${c.symbol} = ${c.value}")
                         }, modifier = Modifier.size(34.dp)) {
-                            Icon(Icons.Rounded.ContentCopy, "Copy", Modifier.size(18.dp), tint = cs.onSurfaceVariant)
+                            Icon(OmniIcons.ContentCopy, "Copy", Modifier.size(18.dp), tint = cs.onSurfaceVariant)
                         }
                         IconButton(onClick = {
                             vm.sendToCalculator(c.exprToken)
                             notify("Inserted ${c.symbol} into Calculator")
                         }, modifier = Modifier.size(34.dp)) {
-                            Icon(Icons.AutoMirrored.Rounded.OpenInNew, "Insert", Modifier.size(18.dp), tint = cs.primary)
+                            Icon(OmniIcons.OpenInNew, "Insert", Modifier.size(18.dp), tint = cs.primary)
                         }
                     }
                 }
