@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.sp
 import com.omnicalc.app.engine.BitWidth
 import com.omnicalc.app.engine.ProgrammerEngine
 import com.omnicalc.app.ui.MainViewModel
+import com.omnicalc.app.ui.components.LocalNotifier
 import com.omnicalc.app.ui.components.OmniKey
 import com.omnicalc.app.ui.components.PillBadge
 import com.omnicalc.app.ui.components.SectionCard
@@ -34,7 +35,9 @@ fun ProgrammerScreen(vm: MainViewModel) {
     val cs = MaterialTheme.colorScheme
     val omni = LocalOmniColors.current
     val clipboard = LocalClipboardManager.current
+    val notify = LocalNotifier.current
 
+    val settings by vm.settings.collectAsState()
     val value by vm.progValue.collectAsState()
     val width by vm.progBitWidth.collectAsState()
     val signed by vm.progSigned.collectAsState()
@@ -149,6 +152,7 @@ fun ProgrammerScreen(vm: MainViewModel) {
                             .clickable {
                                 vm.setProgBase(base)
                                 clipboard.setText(AnnotatedString(formatted.replace(" ", "")))
+                                notify("$label selected • copied")
                             }
                     ) {
                         Row(
@@ -313,6 +317,7 @@ fun ProgrammerScreen(vm: MainViewModel) {
                                         contentColor = fg,
                                         fontSize = 16.sp,
                                         cornerRadius = 13,
+                                        hapticsEnabled = settings.hapticsEnabled,
                                         modifier = Modifier
                                             .weight(1f)
                                             .height(padKeyH),

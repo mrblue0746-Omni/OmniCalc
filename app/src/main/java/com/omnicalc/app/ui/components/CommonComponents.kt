@@ -41,6 +41,8 @@ import com.omnicalc.app.engine.*
 import com.omnicalc.app.ui.theme.LocalOmniColors
 import java.math.BigInteger
 
+val LocalNotifier = staticCompositionLocalOf<(String) -> Unit> { {} }
+
 @Composable
 fun OmniKey(
     label: String,
@@ -55,17 +57,17 @@ fun OmniKey(
     onClick: () -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
+    val cs = MaterialTheme.colorScheme
     var pressed by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.93f else 1f,
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = 700f),
+        targetValue = if (pressed) 0.94f else 1f,
+        animationSpec = spring(dampingRatio = 0.62f, stiffness = 750f),
         label = "keyScale"
     )
-    Box(
+    Surface(
         modifier = modifier
             .scale(scale)
             .clip(RoundedCornerShape(cornerRadius.dp))
-            .background(containerColor)
             .pointerInput(Unit) {
                 detectTapGestures(
                     onPress = {
@@ -83,16 +85,20 @@ fun OmniKey(
                     } else null
                 )
             },
-        contentAlignment = Alignment.Center
+        color = if (pressed) containerColor.copy(alpha = 0.82f) else containerColor,
+        shape = RoundedCornerShape(cornerRadius.dp),
+        border = BorderStroke(0.75.dp, cs.outlineVariant.copy(alpha = 0.65f))
     ) {
-        Text(
-            text = label,
-            color = contentColor,
-            fontSize = fontSize,
-            fontWeight = fontWeight,
-            maxLines = 1,
-            textAlign = TextAlign.Center
-        )
+        Box(contentAlignment = Alignment.Center) {
+            Text(
+                text = label,
+                color = contentColor,
+                fontSize = fontSize,
+                fontWeight = fontWeight,
+                maxLines = 1,
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }
 
@@ -159,7 +165,18 @@ fun ResultBox(
     onSendToCalc: (() -> Unit)? = null
 ) {
     val clipboard = LocalClipboardManager.current
+    val notify = LocalNotifier.current
     val cs = MaterialTheme.colorScheme
+    val omni = LocalOmniColors.current
+    var copied by remember { mutableStateOf(false) }
+
+    LaunchedEffect(copied) {
+        if (copied) {
+            kotlinx.coroutines.delay(1200)
+            copied = false
+        }
+    }
+
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
@@ -182,8 +199,20 @@ fun ResultBox(
                     color = accent
                 )
             }
-            IconButton(onClick = { clipboard.setText(AnnotatedString(value)) }, modifier = Modifier.size(34.dp)) {
-                Icon(Icons.Rounded.ContentCopy, "Copy", tint = cs.onSurfaceVariant, modifier = Modifier.size(18.dp))
+            IconButton(
+                onClick = {
+                    clipboard.setText(AnnotatedString(value))
+                    copied = true
+                    notify("Copied $label")
+                },
+                modifier = Modifier.size(34.dp)
+            ) {
+                Icon(
+                    if (copied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
+                    if (copied) "Copied" else "Copy",
+                    tint = if (copied) omni.accentEmerald else cs.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp)
+                )
             }
             if (onSendToCalc != null) {
                 IconButton(onClick = onSendToCalc, modifier = Modifier.size(34.dp)) {
@@ -365,6 +394,7 @@ fun MemorySheet(
 fun SettingsSheet(
     settings: AppSettings,
     onUpdate: ((AppSettings) -> AppSettings) -> Unit,
+    onClearCurrencyCache: () -> Unit = {},
     onDismiss: () -> Unit
 ) {
     val cs = MaterialTheme.colorScheme
@@ -386,9 +416,24 @@ fun SettingsSheet(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     ThemePreset.entries.forEach { preset ->
+                        val swatch = when (preset) {
+                            ThemePreset.OBSIDIAN -> Color(0xFF38BDF8)
+                            ThemePreset.AMOLED -> Color(0xFF34D399)
+                            ThemePreset.MIDNIGHT -> Color(0xFFFB7185)
+                            ThemePreset.DYNAMIC -> cs.secondary
+                            ThemePreset.PAPER -> Color(0xFF1D4ED8)
+                        }
                         FilterChip(
                             selected = settings.themePreset == preset,
                             onClick = { onUpdate { it.copy(themePreset = preset) } },
+                            leadingIcon = {
+                                Box(
+                                    modifier = Modifier
+                                        .size(12.dp)
+                                        .clip(CircleShape)
+                                        .background(swatch)
+                                )
+                            },
                             label = { Text(preset.label) }
                         )
                     }
@@ -490,6 +535,26 @@ fun SettingsSheet(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text("Prefer exact fractions")
                     Switch(checked = settings.fractionPreferred, onCheckedChange = { v -> onUpdate { it.copy(fractionPreferred = v) } })
+                }
+            }
+
+            SectionCard(title = "Currency Rates") {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                        Text("Cached FX snapshot", style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            "Free open.er-api.com feed with offline fallback",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = cs.onSurfaceVariant
+                        )
+                    }
+                    FilledTonalButton(onClick = onClearCurrencyCache) {
+                        Text("Clear Cache")
+                    }
                 }
             }
         }

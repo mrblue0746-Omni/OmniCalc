@@ -1,11 +1,19 @@
 package com.omnicalc.app.ui.screens
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -19,8 +27,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -29,11 +40,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.omnicalc.app.ui.MainViewModel
+import com.omnicalc.app.ui.components.LocalNotifier
 import com.omnicalc.app.ui.components.OmniKey
 import com.omnicalc.app.ui.components.PillBadge
 import com.omnicalc.app.ui.components.ResultInspectorSheet
 import com.omnicalc.app.ui.theme.LocalOmniColors
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CalculatorScreen(
     vm: MainViewModel,
@@ -43,10 +56,13 @@ fun CalculatorScreen(
     val cs = MaterialTheme.colorScheme
     val omni = LocalOmniColors.current
     val clipboard = LocalClipboardManager.current
+    val haptic = LocalHapticFeedback.current
+    val notify = LocalNotifier.current
 
     val settings by vm.settings.collectAsState()
     val expr by vm.expression.collectAsState()
     val preview by vm.preview.collectAsState()
+    val lastSummary by vm.lastEvaluatedSummary.collectAsState()
     val altFrac by vm.lastAltFraction.collectAsState()
     val error by vm.calcError.collectAsState()
     val fullResult by vm.lastFullResult.collectAsState()
@@ -55,6 +71,14 @@ fun CalculatorScreen(
     var secondMode by remember { mutableStateOf(false) }
     var hypMode by remember { mutableStateOf(false) }
     var showInspector by remember { mutableStateOf(false) }
+
+    val cursorTransition = rememberInfiniteTransition(label = "cursorBlink")
+    val cursorAlpha by cursorTransition.animateFloat(
+        initialValue = 1f,
+        targetValue = 0.15f,
+        animationSpec = infiniteRepeatable(animation = tween(550), repeatMode = RepeatMode.Reverse),
+        label = "cursorAlpha"
+    )
 
     val exprScroll = rememberScrollState()
     LaunchedEffect(expr) { exprScroll.animateScrollTo(exprScroll.maxValue) }
@@ -146,7 +170,10 @@ fun CalculatorScreen(
                         IconButton(
                             onClick = {
                                 val copyText = if (fullResult.isNotEmpty() && preview == null) fullResult else (preview ?: expr)
-                                if (copyText.isNotEmpty()) clipboard.setText(AnnotatedString(copyText))
+                                if (copyText.isNotEmpty()) {
+                                    clipboard.setText(AnnotatedString(copyText))
+                                    notify("Copied to clipboard")
+                                }
                             },
                             modifier = Modifier.size(26.dp)
                         ) {
@@ -154,11 +181,26 @@ fun CalculatorScreen(
                         }
                     }
 
-                    // Clearly visible framed expression input field + live preview
+                    // Previous calculation ghost line + framed input box + live preview
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.End
                     ) {
+                        if (lastSummary != null && totalH >= 580.dp) {
+                            Text(
+                                text = lastSummary!!,
+                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                                color = cs.onSurfaceVariant.copy(alpha = 0.72f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier
+                                    .padding(bottom = 3.dp, end = 4.dp)
+                                    .clickable {
+                                        val prevExpr = lastSummary!!.substringBefore(" = ").trim()
+                                        if (prevExpr.isNotEmpty()) vm.setExpressionRaw(prevExpr)
+                                    }
+                            )
+                        }
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(14.dp),
@@ -192,13 +234,14 @@ fun CalculatorScreen(
                                         textAlign = TextAlign.End
                                     )
                                 }
-                                // Subtle cursor bar showing active input point
+                                // Blinking cursor bar showing active input point
                                 Box(
                                     modifier = Modifier
                                         .padding(start = 3.dp)
                                         .width(2.dp)
                                         .height(displayFontSize.value.dp * 0.85f)
-                                        .background(cs.primary.copy(alpha = 0.85f))
+                                        .alpha(cursorAlpha)
+                                        .background(cs.primary)
                                 )
                             }
                         }
@@ -228,22 +271,26 @@ fun CalculatorScreen(
                                     overflow = TextOverflow.Ellipsis,
                                     textAlign = TextAlign.End
                                 )
-                            } else if (preview != null && preview != expr) {
-                                Text(
-                                    text = "= ${preview!!}",
-                                    fontSize = 19.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = cs.primary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.clickable { vm.evaluateExpression() }
-                                )
                             } else {
-                                Text(
-                                    text = "Ready",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = cs.onSurfaceVariant.copy(alpha = 0.6f)
-                                )
+                                AnimatedContent(targetState = preview, label = "calcPreview") { pv ->
+                                    if (pv != null && pv != expr) {
+                                        Text(
+                                            text = "= $pv",
+                                            fontSize = 19.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            color = cs.primary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.clickable { vm.evaluateExpression() }
+                                        )
+                                    } else {
+                                        Text(
+                                            text = "Hold ⌫ to clear",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = cs.onSurfaceVariant.copy(alpha = 0.55f)
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -259,11 +306,11 @@ fun CalculatorScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 listOf(
-                    "MC" to { vm.memoryClear() },
+                    "MC" to { vm.memoryClear(); notify("Memory cleared") },
                     "MR" to { vm.memoryRecall() },
-                    "M+" to { vm.memoryAdd(1) },
-                    "M−" to { vm.memoryAdd(-1) },
-                    "MS" to { vm.memoryStore() }
+                    "M+" to { vm.memoryAdd(1); notify("Added to memory") },
+                    "M−" to { vm.memoryAdd(-1); notify("Subtracted from memory") },
+                    "MS" to { vm.memoryStore(); notify("Stored to memory") }
                 ).forEach { (label, action) ->
                     Surface(
                         shape = RoundedCornerShape(10.dp),
@@ -448,16 +495,29 @@ fun CalculatorScreen(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(keyGap)) {
                     OmniKey("0", Modifier.weight(1f).height(mainKeyHeight), omni.numberKey, omni.numberKeyText, 20.sp, cornerRadius = 18, hapticsEnabled = haptics) { vm.insertToken("0") }
                     OmniKey(".", Modifier.weight(1f).height(mainKeyHeight), omni.numberKey, omni.numberKeyText, 23.sp, cornerRadius = 18, hapticsEnabled = haptics) { vm.insertToken(".") }
-                    Box(
+                    Surface(
                         modifier = Modifier
                             .weight(1f)
                             .height(mainKeyHeight)
                             .clip(RoundedCornerShape(18.dp))
-                            .background(omni.numberKey)
-                            .clickable { vm.backspace() },
-                        contentAlignment = Alignment.Center
+                            .combinedClickable(
+                                onClick = {
+                                    if (haptics) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    vm.backspace()
+                                },
+                                onLongClick = {
+                                    if (haptics) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    vm.clearAll()
+                                    notify("Cleared")
+                                }
+                            ),
+                        color = omni.numberKey,
+                        shape = RoundedCornerShape(18.dp),
+                        border = BorderStroke(0.75.dp, cs.outlineVariant.copy(alpha = 0.65f))
                     ) {
-                        Icon(Icons.AutoMirrored.Rounded.Backspace, "Backspace", tint = cs.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.AutoMirrored.Rounded.Backspace, "Backspace (hold to clear)", tint = cs.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                        }
                     }
                     OmniKey("=", Modifier.weight(1f).height(mainKeyHeight), omni.equalsKey, omni.equalsKeyText, 24.sp, FontWeight.Bold, cornerRadius = 18, hapticsEnabled = haptics) {
                         vm.evaluateExpression()

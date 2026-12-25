@@ -2,17 +2,20 @@ package com.omnicalc.app.ui
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import com.omnicalc.app.data.*
 import com.omnicalc.app.engine.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.math.BigDecimal
 import java.math.BigInteger
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val storage = StorageManager(application)
+    private val currencyRepo = CurrencyRepository(application)
     val engine = ExpressionEngine()
 
     private val _currentMode = MutableStateFlow(AppMode.CALCULATOR)
@@ -48,6 +51,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _justEvaluated = MutableStateFlow(false)
     val justEvaluated: StateFlow<Boolean> = _justEvaluated.asStateFlow()
+
+    private val _lastEvaluatedSummary = MutableStateFlow<String?>(null)
+    val lastEvaluatedSummary: StateFlow<String?> = _lastEvaluatedSummary.asStateFlow()
+
+    // --- Currency state ---
+    private val _currencySnapshot = MutableStateFlow(currencyRepo.loadInitial())
+    val currencySnapshot: StateFlow<CurrencySnapshot> = _currencySnapshot.asStateFlow()
+
+    private val _currencyLoading = MutableStateFlow(false)
+    val currencyLoading: StateFlow<Boolean> = _currencyLoading.asStateFlow()
+
+    private val _currencyError = MutableStateFlow<String?>(null)
+    val currencyError: StateFlow<String?> = _currencyError.asStateFlow()
+
+    private val _currencyAmount = MutableStateFlow("100")
+    val currencyAmount: StateFlow<String> = _currencyAmount.asStateFlow()
 
     private val undoStack = ArrayDeque<Pair<String, Int>>()
     private val redoStack = ArrayDeque<Pair<String, Int>>()
@@ -265,6 +284,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             )
             _history.update { listOf(entry) + it.take(499) }
             persist()
+            _lastEvaluatedSummary.value = "$balanced = ${res.formatted}"
             // Keep expression clean as the result (so chained ops work naturally)
             val cleanForEdit = res.formatted.replace(",", "").replace(" ", "")
             _expression.value = if (cleanForEdit.length <= 64 && res.value !is CalcValue.Text) cleanForEdit else res.formatted
@@ -418,5 +438,50 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearConsole() {
         _consoleEntries.value = emptyList()
+    }
+
+    // --- Currency Converter ---
+    fun setCurrencyAmount(raw: String) {
+        _currencyAmount.value = raw
+    }
+
+    fun setCurrencyFrom(code: String) {
+        updateSettings { it.copy(currencyFrom = code.uppercase()) }
+    }
+
+    fun setCurrencyTo(code: String) {
+        updateSettings { it.copy(currencyTo = code.uppercase()) }
+    }
+
+    fun swapCurrencies() {
+        updateSettings { it.copy(currencyFrom = it.currencyTo, currencyTo = it.currencyFrom) }
+    }
+
+    fun refreshCurrencyRates(silent: Boolean = false, onComplete: ((String) -> Unit)? = null) {
+        if (_currencyLoading.value) return
+        _currencyLoading.value = true
+        _currencyError.value = null
+        viewModelScope.launch {
+            val result = currencyRepo.fetchLiveRates()
+            _currencyLoading.value = false
+            result.onSuccess { snap ->
+                _currencySnapshot.value = snap
+                _currencyError.value = null
+                onComplete?.invoke("Updated ${snap.usdRates.size} live rates")
+            }.onFailure { err ->
+                if (!silent) {
+                    val msg = "Offline — using ${_currencySnapshot.value.source.label.lowercase()} rates"
+                    _currencyError.value = "$msg (${err.message?.take(48) ?: "network unavailable"})"
+                    onComplete?.invoke(msg)
+                }
+            }
+        }
+    }
+
+    fun clearCurrencyCache(onComplete: ((String) -> Unit)? = null) {
+        currencyRepo.clearCache()
+        _currencySnapshot.value = currencyRepo.loadInitial()
+        _currencyError.value = null
+        onComplete?.invoke("Currency cache cleared")
     }
 }

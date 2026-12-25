@@ -33,7 +33,9 @@ class StorageManager(context: Context) {
                 fractionPreferred = sObj.optBoolean("fractionPreferred", false),
                 hapticsEnabled = sObj.optBoolean("hapticsEnabled", true),
                 scientificExpanded = sObj.optBoolean("scientificExpanded", true),
-                autoCloseParens = sObj.optBoolean("autoCloseParens", true)
+                autoCloseParens = sObj.optBoolean("autoCloseParens", true),
+                currencyFrom = sObj.optString("currencyFrom", "USD"),
+                currencyTo = sObj.optString("currencyTo", "INR")
             )
             val hArr = root.optJSONArray("history") ?: JSONArray()
             val history = mutableListOf<HistoryEntry>()
@@ -79,6 +81,8 @@ class StorageManager(context: Context) {
                 put("hapticsEnabled", settings.hapticsEnabled)
                 put("scientificExpanded", settings.scientificExpanded)
                 put("autoCloseParens", settings.autoCloseParens)
+                put("currencyFrom", settings.currencyFrom)
+                put("currencyTo", settings.currencyTo)
             }
             root.put("settings", sObj)
             val hArr = JSONArray()

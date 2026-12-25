@@ -186,4 +186,28 @@ class OmniCalcEngineTest {
         assertEquals("12,34,567", NumberFormatter.groupDigits("1234567", GroupingStyle.INDIAN))
         assertEquals("1 234 567", NumberFormatter.groupDigits("1234567", GroupingStyle.SPACE))
     }
+
+    @Test
+    fun currencyEngineConversionsAndFormatting() {
+        val rates = CurrencyEngine.offlineUsdRates
+        assertEquals(BigDecimal("100"), CurrencyEngine.convert(BigDecimal("100"), "USD", "USD", rates))
+
+        val usdToInr = CurrencyEngine.convert(BigDecimal("100"), "USD", "INR", rates)
+        assertEquals(9295.4692, usdToInr.toDouble(), 1e-3)
+
+        // Cross-rate round-trip: EUR -> INR -> EUR
+        val eurToInr = CurrencyEngine.convert(BigDecimal("250"), "EUR", "INR", rates)
+        val backToEur = CurrencyEngine.convert(eurToInr, "INR", "EUR", rates)
+        assertEquals(250.0, backToEur.toDouble(), 1e-6)
+
+        // Formatting respects currency decimals and grouping styles
+        assertEquals("12,34,567.89", CurrencyEngine.formatAmount(BigDecimal("1234567.89"), "INR", GroupingStyle.INDIAN))
+        assertEquals("1,234,568", CurrencyEngine.formatAmount(BigDecimal("1234567.89"), "JPY", GroupingStyle.WESTERN))
+        assertEquals("1.235", CurrencyEngine.formatAmount(BigDecimal("1.23456"), "KWD", GroupingStyle.WESTERN))
+
+        // Unknown currencies from live feed fall back cleanly
+        val customInfo = CurrencyEngine.infoFor("XYZ")
+        assertEquals("XYZ", customInfo.code)
+        assertTrue(CurrencyEngine.availableCurrencies(rates).size >= 38)
+    }
 }

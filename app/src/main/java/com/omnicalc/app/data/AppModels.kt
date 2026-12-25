@@ -12,6 +12,7 @@ enum class AppMode(val title: String, val shortTitle: String, val subtitle: Stri
     MATRIX("Matrix & Vec", "Matrix", "Any M×N, inverse, RREF, solve & 3D vec"),
     STATS("Statistics", "Stats", "Describe, regressions & distributions"),
     CONVERTER("Converter", "Units", "14 categories & 28 physical constants"),
+    CURRENCY("Currency", "Currency", "Live & offline rates for 160+ currencies"),
     FINANCE("Finance & Date", "Finance", "Compound, loan schedule, CAGR & dates"),
     NUMBER_THEORY("Number Theory", "Theory", "Primes, factors, CRT, modular & base-N"),
     CONSOLE("REPL Console", "Console", "Notebook, calculus, CAS & custom funcs")
@@ -36,7 +37,9 @@ data class AppSettings(
     val fractionPreferred: Boolean = false,
     val hapticsEnabled: Boolean = true,
     val scientificExpanded: Boolean = true,
-    val autoCloseParens: Boolean = true
+    val autoCloseParens: Boolean = true,
+    val currencyFrom: String = "USD",
+    val currencyTo: String = "INR"
 ) {
     fun toFormatOptions() = CalcFormatOptions(
         precision = precision,
