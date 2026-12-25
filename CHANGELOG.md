@@ -5,6 +5,17 @@ All notable changes to **OmniCalc** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.2] - 2026-12-25
+
+### Added
+- **Graphing `x = f(y)` support:** Added `GraphPlotType.CARTESIAN_Y` (`x = f(y)`) with y-intercept highlighting, horizontal trace crosshair/readout, `+ x=f(y)` button in a 2×2 equation button grid, equation placeholder hints, and a `+ Side Parabola` (`0.2*y^2 - 2`) preset.
+- **In-app Guides (`GuidesSheet`):** Added a detailed per-screen **Guides** bottom sheet (accessible from the top bar and the now-scrollable menu drawer) covering **Basics, Settings & Global Controls** plus all 10 modes with **What's What**, **How to Use**, copyable **Examples**, and **Good to Know** notes; opens directly to the active screen's guide.
+- **GitHub Pages site & Guides page:** Published `docs/` (`index.html`, `guide.html`, `privacy.html`, `styles.css`, `app.js`, `favicon.svg`, `.nojekyll`) with an interactive Calc/FX/Prog preview, live GitHub Releases download loader, SHA-256 verification checksums, standalone Privacy Policy, and complete per-screen guide.
+
+### Changed
+- **Graph parameter sliders:** Made the default `a*cos(b*x)` equation visible so sliders animate a curve immediately, added per-slider delete (`×`) and **Reset** controls restoring `a = 1.5` / `b = 2.0`, added usage/hidden-equation captions under unused sliders, and blocked reserved names (`x`, `y`, `t`, `theta`, `pi`, `tau`, `e`, `phi`, `i`, `ans`) with inline validation errors.
+- **Top bar spacing:** Adjusted top-bar icon buttons to `36.dp` to fit the Guides icon alongside mode titles cleanly.
+
 ## [1.1.1] - 2026-12-25
 
 ### Changed
